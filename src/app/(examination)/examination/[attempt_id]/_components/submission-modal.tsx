@@ -1,16 +1,17 @@
 import { Modal } from "@/components/modal";
-import type { SubmissionMethod } from "./examination-data";
+import type { ExamAttempt } from "@/lib/examination/examination-types";
 import { CheckIcon } from "./check-icon";
 import { SubmissionConfirmation } from "./submission-confirmation";
 import { SubmissionReceipt } from "./submission-receipt";
 
 type SubmissionModalProps = {
-  isSubmitted: boolean;
+  attempt: ExamAttempt;
   isSubmitting: boolean;
+  isSaving: boolean;
   answeredCount: number;
+  questionCount: number;
   unansweredQuestions: number[];
-  submissionMethod: SubmissionMethod;
-  submittedAt: Date | null;
+  isExpired: boolean;
   receiptCopied: boolean;
   receiptCopyError: boolean;
   onCopyReceiptReference: () => void;
@@ -19,38 +20,41 @@ type SubmissionModalProps = {
 };
 
 export function SubmissionModal({
-  isSubmitted,
+  attempt,
   isSubmitting,
+  isSaving,
   answeredCount,
+  questionCount,
   unansweredQuestions,
-  submissionMethod,
-  submittedAt,
+  isExpired,
   receiptCopied,
   receiptCopyError,
   onCopyReceiptReference,
   onConfirmSubmission,
   onReturnToAssessments,
 }: SubmissionModalProps) {
+  const submission = attempt.submission;
+
   return (
     <Modal.Content>
       <Modal.Overlay
         className={
-          isSubmitted ? "bg-slate-900/40 backdrop-blur-[2px]" : undefined
+          submission ? "bg-slate-900/40 backdrop-blur-[2px]" : undefined
         }
       />
       <Modal.Panel
         className={
-          isSubmitted ? "border-0 shadow-2xl sm:max-w-[520px]" : undefined
+          submission ? "border-0 shadow-2xl sm:max-w-[520px]" : undefined
         }
       >
         <Modal.CloseButton
           className="absolute right-lg top-lg"
-          disabled={isSubmitting}
+          disabled={isSubmitting || (isExpired && !submission)}
           onClick={() => {
-            if (isSubmitted) onReturnToAssessments();
+            if (submission) onReturnToAssessments();
           }}
         />
-        {isSubmitted ? (
+        {submission ? (
           <Modal.Header className="flex-row items-start gap-sm pr-10">
             <div
               aria-hidden="true"
@@ -74,11 +78,12 @@ export function SubmissionModal({
           </Modal.Header>
         )}
 
-        {isSubmitted ? (
+        {submission ? (
           <SubmissionReceipt
-            answeredCount={answeredCount}
-            submissionMethod={submissionMethod}
-            submittedAt={submittedAt}
+            student={attempt.student}
+            subject={attempt.subject}
+            assessmentTitle={attempt.assessmentTitle}
+            submission={submission}
             receiptCopied={receiptCopied}
             receiptCopyError={receiptCopyError}
             onCopyReceiptReference={onCopyReceiptReference}
@@ -87,8 +92,11 @@ export function SubmissionModal({
         ) : (
           <SubmissionConfirmation
             answeredCount={answeredCount}
+            questionCount={questionCount}
             unansweredQuestions={unansweredQuestions}
             isSubmitting={isSubmitting}
+            isSaving={isSaving}
+            isExpired={isExpired}
             onConfirmSubmission={onConfirmSubmission}
           />
         )}

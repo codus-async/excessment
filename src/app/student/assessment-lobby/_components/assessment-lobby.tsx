@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppLoadingScreen } from "@/components/app-loading-screen";
+import { useToast } from "@/components/toast";
+import type { ExamAttempt } from "@/lib/examination/examination-types";
+import { examinationService } from "@/lib/examination/examination-service";
 import type {
   ActiveAssessment,
   AssessmentBlock,
@@ -100,33 +103,72 @@ export function AssessmentLobby({
 }: AssessmentLobbyProps) {
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [isTestLoading, setIsTestLoading] = useState(false);
+  const [isAttemptStatusLoading, setIsAttemptStatusLoading] = useState(true);
+  const [existingAttempt, setExistingAttempt] = useState<ExamAttempt | null>(
+    null,
+  );
   const router = useRouter();
-  const navigationTimeout = useRef<number | null>(null);
+  const { error: showError } = useToast();
 
   const isTestDay = schedule.length > 0;
   const activeBlock = active
     ? schedule.find((block) => block.id === active.blockId)
     : undefined;
+  const attemptId = activeBlock
+    ? `${activeBlock.code.toLowerCase()}-week-3`
+    : null;
   const nextSessionCodes = nextSession.blocks
     .map((block) => block.code)
     .join(", ");
 
   useEffect(() => {
-    return () => {
-      if (navigationTimeout.current !== null) {
-        window.clearTimeout(navigationTimeout.current);
-      }
-    };
-  }, []);
+    let activeEffect = true;
 
-  function handleBeginTest() {
-    if (!activeBlock || !active) return;
+    async function loadExistingAttempt() {
+      if (!attemptId) {
+        setIsAttemptStatusLoading(false);
+        return;
+      }
+
+      try {
+        const result = await examinationService.getAttempt(attemptId);
+        if (activeEffect) setExistingAttempt(result);
+      } catch (error) {
+        if (activeEffect) {
+          showError(
+            error instanceof Error
+              ? error.message
+              : "Unable to check the current test attempt.",
+          );
+        }
+      } finally {
+        if (activeEffect) setIsAttemptStatusLoading(false);
+      }
+    }
+
+    void loadExistingAttempt();
+    return () => {
+      activeEffect = false;
+    };
+  }, [attemptId, showError]);
+
+  async function handleBeginTest() {
+    if (!activeBlock || !attemptId) return;
 
     setVerifyOpen(false);
     setIsTestLoading(true);
-    navigationTimeout.current = window.setTimeout(() => {
-      router.push(`/examination/${activeBlock.code.toLowerCase()}-week-3`);
-    }, 650);
+    try {
+      await examinationService.startAttempt(attemptId);
+      router.push(`/examination/${attemptId}`);
+    } catch (error) {
+      showError(
+        error instanceof Error
+          ? error.message
+          : "Unable to start the test. Please try again.",
+      );
+      setIsTestLoading(false);
+      setVerifyOpen(true);
+    }
   }
 
   if (isTestLoading) {
@@ -159,8 +201,14 @@ export function AssessmentLobby({
             className="grid list-none grid-cols-1 gap-md md:grid-cols-2"
           >
             {schedule.map((block) => {
+              const isCurrentBlock = activeBlock?.id === block.id;
+              const attemptWasSubmitted =
+                isCurrentBlock && existingAttempt?.status === "submitted";
               const isActive =
-                block.status === "active" && active && activeBlock?.id === block.id;
+                block.status === "active" &&
+                active &&
+                isCurrentBlock &&
+                !attemptWasSubmitted;
 
               if (isActive) {
                 return (
@@ -182,10 +230,24 @@ export function AssessmentLobby({
                         />
                         <button
                           type="button"
-                          onClick={() => setVerifyOpen(true)}
-                          className="inline-flex h-10 items-center justify-center gap-xs rounded-md bg-academic-navy px-lg font-sans text-button text-on-academic-navy transition-colors ease-state hover:bg-slate-900 focus-visible:ring-2 focus-visible:ring-academic-navy focus-visible:ring-offset-2 focus-visible:outline-none"
+                          disabled={isAttemptStatusLoading}
+                          onClick={() => {
+                            if (
+                              existingAttempt?.status === "in_progress" &&
+                              attemptId
+                            ) {
+                              router.push(`/examination/${attemptId}`);
+                              return;
+                            }
+                            setVerifyOpen(true);
+                          }}
+                          className="inline-flex h-10 items-center justify-center gap-xs rounded-md bg-academic-navy px-lg font-sans text-button text-on-academic-navy transition-colors ease-state hover:bg-slate-900 focus-visible:ring-2 focus-visible:ring-academic-navy focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                          Start Objective Test
+                          {isAttemptStatusLoading
+                            ? "Checking test..."
+                            : existingAttempt?.status === "in_progress"
+                              ? "Resume Objective Test"
+                              : "Start Objective Test"}
                         </button>
                       </div>
                     </article>
@@ -195,11 +257,13 @@ export function AssessmentLobby({
 
               const pill =
                 block.status === "active"
-                  ? {
-                      label: "Live",
-                      className:
-                        "border-slate-border-strong bg-navy-tint text-academic-navy",
-                    }
+                  ? attemptWasSubmitted
+                    ? statusPills.submitted
+                    : {
+                        label: "Live",
+                        className:
+                          "border-slate-border-strong bg-navy-tint text-academic-navy",
+                      }
                   : statusPills[block.status];
 
               return (
@@ -289,14 +353,14 @@ export function AssessmentLobby({
         </section>
       ) : null}
 
-      {isTestDay ? (
+      {isTestDay && existingAttempt?.status !== "submitted" ? (
         <VerifyModal
           open={verifyOpen && Boolean(activeBlock)}
           student={student}
           assessment={active}
           block={activeBlock}
           onClose={() => setVerifyOpen(false)}
-          onBegin={handleBeginTest}
+          onBegin={() => void handleBeginTest()}
         />
       ) : null}
     </>

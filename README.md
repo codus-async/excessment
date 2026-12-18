@@ -56,3 +56,23 @@ adapter when the backend is available.
 The mock sessions and client-side role guards are not production security.
 Production authentication should use server-managed sessions, such as secure
 cookies, and enforce authorization at the server or data-access layer.
+
+## Examination API
+
+The student assessment lobby and exam runner use typed requests from
+`src/lib/examination/examination-service.ts`. The current mock API is implemented
+by the Route Handlers in `src/app/api/examinations`; it supports starting or
+resuming an attempt, restoring saved answers and flags, and submitting for a
+server-calculated receipt. The demo attempt is `phy-week-3` (Physics, 30
+minutes). Question answers are stored and scored on the server and are not
+included in the attempt response.
+
+The mock Route Handlers identify the demo student using the
+`X-Demo-Student-Id: STU-2026-042` request header. This header is forgeable and
+is only a local integration placeholder, not authentication or client-side
+test security. Attempt state is held in an in-memory server map, so it is lost
+when the server restarts and is not shared across instances. For production,
+replace this identity check with server-verified sessions, persist attempts in
+a database, and enforce ownership, deadlines, and submission rules on the
+server. Browser-side warnings and UI restrictions are deterrents, not
+tamper-proof controls.

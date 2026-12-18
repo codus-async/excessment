@@ -1,16 +1,16 @@
 import { Modal } from "@/components/modal";
-import {
-  questionCount,
-  receiptReferenceId,
-} from "./examination-data";
-import type { SubmissionMethod } from "./examination-data";
+import type {
+  ExamStudent,
+  ExamSubmission,
+} from "@/lib/examination/examination-types";
 import { formatSubmissionTimestamp } from "./examination-utils";
 import { CheckIcon } from "./check-icon";
 
 type SubmissionReceiptProps = {
-  answeredCount: number;
-  submissionMethod: SubmissionMethod;
-  submittedAt: Date | null;
+  student: ExamStudent;
+  subject: string;
+  assessmentTitle: string;
+  submission: ExamSubmission;
   receiptCopied: boolean;
   receiptCopyError: boolean;
   onCopyReceiptReference: () => void;
@@ -18,9 +18,10 @@ type SubmissionReceiptProps = {
 };
 
 export function SubmissionReceipt({
-  answeredCount,
-  submissionMethod,
-  submittedAt,
+  student,
+  subject,
+  assessmentTitle,
+  submission,
   receiptCopied,
   receiptCopyError,
   onCopyReceiptReference,
@@ -34,25 +35,25 @@ export function SubmissionReceipt({
             Student Name &amp; ID
           </dt>
           <dd className="font-caption text-caption-strong text-slate-900">
-            Tunde Adeyemi (STU-2026-042)
+            {student.name} ({student.identifier})
           </dd>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-sm py-xs">
           <dt className="font-small text-small text-slate-600">Class</dt>
           <dd className="font-caption text-caption-strong text-slate-900">
-            Year 2
+            {student.cohort}
           </dd>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-sm py-xs">
           <dt className="font-small text-small text-slate-600">Subject</dt>
           <dd className="font-caption text-caption-strong text-slate-900">
-            Physics (PHY)
+            {subject}
           </dd>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-sm py-xs">
           <dt className="font-small text-small text-slate-600">Assessment</dt>
           <dd className="font-caption text-caption-strong text-slate-900">
-            Week 3 — Weekly Objective Test
+            {assessmentTitle}
           </dd>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-sm py-xs">
@@ -60,7 +61,7 @@ export function SubmissionReceipt({
             Questions Answered
           </dt>
           <dd className="font-caption text-caption-strong text-slate-900">
-            {answeredCount} of {questionCount} Answered
+            {submission.answeredCount} of {submission.questionCount} Answered
           </dd>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-sm py-xs">
@@ -68,7 +69,7 @@ export function SubmissionReceipt({
             Submission Method
           </dt>
           <dd className="font-caption text-caption-strong text-slate-900">
-            {submissionMethod}
+            {submission.method}
           </dd>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-sm py-xs">
@@ -76,13 +77,9 @@ export function SubmissionReceipt({
             Exact Timestamp
           </dt>
           <dd className="font-caption text-caption-strong text-slate-900">
-            {submittedAt ? (
-              <time dateTime={submittedAt.toISOString()}>
-                {formatSubmissionTimestamp(submittedAt)}
-              </time>
-            ) : (
-              "—"
-            )}
+            <time dateTime={new Date(submission.submittedAt).toISOString()}>
+              {formatSubmissionTimestamp(new Date(submission.submittedAt))}
+            </time>
           </dd>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-sm pt-xs">
@@ -91,13 +88,13 @@ export function SubmissionReceipt({
           </dt>
           <dd className="flex flex-wrap items-center gap-xs">
             <span className="inline-flex items-center gap-xs rounded bg-surface px-sm py-xxs font-mono text-micro text-slate-900">
-              {receiptReferenceId}
+              {submission.referenceId}
               <button
                 type="button"
                 aria-label={
                   receiptCopied
                     ? "Receipt reference ID copied"
-                    : `Copy receipt reference ID ${receiptReferenceId}`
+                    : `Copy receipt reference ID ${submission.referenceId}`
                 }
                 onClick={onCopyReceiptReference}
                 className="inline-flex items-center justify-center rounded text-slate-600 hover:text-academic-navy focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-navy"

@@ -2,15 +2,21 @@ import { formatTime } from "./examination-utils";
 
 type ExaminationHeaderProps = {
   remainingSeconds: number;
+  subject: string;
+  studentName: string;
+  studentIdentifier: string;
 };
 
 export function ExaminationHeader({
   remainingSeconds,
+  subject,
+  studentName,
+  studentIdentifier,
 }: ExaminationHeaderProps) {
   return (
     <header className="z-10 flex min-h-16 shrink-0 flex-wrap items-center justify-between gap-md border-b border-slate-border/60 bg-surface px-md py-sm lg:px-xl">
       <h1 className="font-body text-body-strong text-slate-900">
-        Physics (PHY)
+        {subject}
       </h1>
 
       <div className="flex flex-wrap items-center gap-lg">
@@ -38,10 +44,10 @@ export function ExaminationHeader({
           </span>
           <div className="flex flex-col leading-tight">
             <span className="font-caption text-caption-strong text-slate-900">
-              Tunde Adeyemi
+              {studentName}
             </span>
             <span className="font-small text-small tabular-nums text-slate-500">
-              STU-2026-042
+              {studentIdentifier}
             </span>
           </div>
         </div>
