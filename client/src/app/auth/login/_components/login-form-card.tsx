@@ -38,9 +38,7 @@ export function LoginFormCard() {
   const emailInvalid = Boolean(errors.email || errors.root);
   const passwordInvalid = Boolean(errors.password || errors.root);
   const errorMessage =
-    errors.email?.message ??
-    errors.password?.message ??
-    errors.root?.message;
+    errors.email?.message ?? errors.password?.message ?? errors.root?.message;
 
   useEffect(() => {
     if (!errorMessage) return;
@@ -122,9 +120,7 @@ export function LoginFormCard() {
               aria-invalid={emailInvalid}
               disabled={isSubmitting}
               className={`${authFieldClassName} ${
-                emailInvalid
-                  ? "border-status-error"
-                  : "border-slate-border"
+                emailInvalid ? "border-status-error" : "border-slate-border"
               } disabled:cursor-not-allowed disabled:bg-slate-canvas disabled:opacity-60`}
               {...register("email", {
                 required: "Enter your email.",
@@ -199,12 +195,7 @@ export function LoginFormCard() {
             </span>
           </button>
         </form>
-
-        <p className="font-sans text-small text-slate-500">
-          Sign in with the email address linked to your backend account.
-        </p>
       </AuthCard>
     </>
   );
 }
-

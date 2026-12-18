@@ -8,6 +8,8 @@ import { pool } from "./db";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler";
 import { apiRateLimiter } from "./middleware/rate-limit";
 import { authRouter } from "./modules/auth";
+import { referenceRouter } from "./modules/reference";
+import { adminTestsRouter, tutorTestsRouter } from "./modules/tests";
 
 export function createApp() {
   const app = express();
@@ -65,6 +67,9 @@ export function createApp() {
   });
 
   app.use("/api/auth", authRouter);
+  app.use("/api", referenceRouter);
+  app.use("/api/tutor", tutorTestsRouter);
+  app.use("/api/admin", adminTestsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

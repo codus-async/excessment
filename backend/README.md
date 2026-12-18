@@ -46,7 +46,7 @@ Nodemon watches the TypeScript sources and restarts through `tsx`.
 | `npm run db:generate` | Generate Drizzle migrations from `db/schema.ts` |
 | `npm run db:migrate` | Apply Drizzle migrations |
 | `npm run db:push` | Push the schema directly (development) |
-| `npm run db:seed` | Create the demo student, tutor, and admin accounts |
+| `npm run db:seed` | Create demo accounts, classes, subjects, and a sample draft test |
 | `npm run db:studio` | Open Drizzle Studio |
 
 ## Demo accounts
@@ -72,9 +72,46 @@ Nodemon watches the TypeScript sources and restarts through `tsx`.
 | `POST` | `/api/auth/forgot-password` | Request a password reset link |
 | `POST` | `/api/auth/reset-password` | Set a new password with a reset token |
 | `GET` | `/api/auth/me` | Current user (requires `Authorization: Bearer <token>`) |
+| `GET` | `/api/subjects` | List subjects (authenticated) |
+| `GET` | `/api/classes` | List classes (authenticated) |
+| `GET` | `/api/tutor/design/tests` | List the tutor's draft tests |
+| `POST` | `/api/tutor/design/tests` | Create a draft test |
+| `GET` | `/api/tutor/design/tests/:testId` | Get a test with passages and questions |
+| `PATCH` | `/api/tutor/design/tests/:testId` | Update draft test metadata |
+| `DELETE` | `/api/tutor/design/tests/:testId` | Delete a draft test |
+| `PUT` | `/api/tutor/design/tests/:testId/questions` | Replace objective/theory questions |
+| `PUT` | `/api/tutor/design/tests/:testId/passages` | Replace passages |
+| `POST` | `/api/tutor/design/tests/:testId/import` | Import objective questions from CSV |
+| `POST` | `/api/tutor/design/tests/:testId/submit` | Submit draft for approval |
+| `GET` | `/api/tutor/tests` | List tests (filters: `classId`, `term`, `subjectId`, `status`, `type`) |
+| `GET` | `/api/tutor/tests/:testId` | Get a test with questions |
+| `PATCH` | `/api/tutor/tests/:testId/settings` | Update schedule, timing, instructions, and settings |
+| `POST` | `/api/tutor/tests/:testId/assign` | Assign an approved test to its class |
+| `POST` | `/api/admin/tests/:testId/approve` | Approve a test pending approval (admin) |
+| `POST` | `/api/admin/tests/:testId/reject` | Return a test to draft (admin) |
 
 Self-registration always creates a `student` account. Staff accounts are
 provisioned separately (for example via `db:seed` or a future admin endpoint).
+
+### Tutor test workflow
+
+- Tutors only see and modify tests they created; admins can read and manage any
+  test but only admins can approve or reject.
+- Draft tests are the only editable tests. Save questions in bulk with `PUT
+  .../questions` (objective `standard`/`gap`/`rich` modes plus nested theory
+  questions), or use `PUT .../passages` for English passages.
+- CSV import (`POST .../import`) accepts `text/csv` (or JSON `{ "csv": "..." }`)
+  with columns `prompt,image,correct,option2,option3,option4` and an optional
+  header row. Rows are validated individually; results report `imported`,
+  `errors`, and the updated `test`.
+- A draft needs at least one question before `POST .../submit` moves it to
+  `pending_approval`. An admin approves it (`approved`), then a tutor assigns it
+  (`POST .../assign`) with an availability window, moving it to `ongoing` once
+  the window has started.
+- `PATCH .../settings` merges a partial `settings` object (animate, autosave,
+  clockBehavior, gradeSaving, gradeThreshold, allowRetries, resultsVisibility,
+  navigation, canChangeAnswers, progressDisplay, level, order, useAsDefault)
+  and validates `expiresAt > assignedAt`.
 
 ### Example requests
 
@@ -179,10 +216,12 @@ backend/
 ├── db/                     # Drizzle client, schema, and seed script
 ├── drizzle/                # Generated SQL migrations
 ├── integrations/           # External services (Brevo password-reset email)
-├── middleware/             # Auth, rate limiting, error handling
+├── middleware/             # Auth, RBAC, rate limiting, error handling
 ├── modules/auth/           # Routes, controller, service, repository
+├── modules/reference/      # Subjects and classes
+├── modules/tests/          # Test design, questions, settings, assignment, approval
 ├── types/                  # Express type augmentation
-└── utils/                  # Errors, async wrapper, password hashing
+└── utils/                  # Errors, async wrapper, password hashing, validation
 ```
 
 ## Security notes

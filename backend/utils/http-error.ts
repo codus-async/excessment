@@ -20,4 +20,12 @@ export class HttpError extends Error {
   static notFound(message = "Resource not found") {
     return new HttpError(404, message);
   }
+
+  static forbidden(message = "You do not have permission to do that") {
+    return new HttpError(403, message);
+  }
+
+  static conflict(message: string, details?: unknown) {
+    return new HttpError(409, message, details);
+  }
 }
