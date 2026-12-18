@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { authService } from "@/lib/auth/auth-service";
+import { useToast } from "@/components/toast";
 import { DashboardHeader } from "./dashboard-header";
 import {
   DEFAULT_LOGOUT,
@@ -37,14 +39,31 @@ export function DashboardShell({
   homeHref = "/",
   search = DEFAULT_SEARCH,
   notifications = DEFAULT_NOTIFICATIONS,
-  logout = DEFAULT_LOGOUT,
+  logout,
   headerActions,
   sidebarContent,
   mainClassName,
 }: DashboardShellProps) {
+  const router = useRouter();
+  const { error: showError } = useToast();
   const pathname = usePathname();
   const [isMobileNavigationOpen, setIsMobileNavigationOpen] = useState(false);
   const mobileNavigationButtonRef = useRef<HTMLButtonElement>(null);
+
+  const handleLogout = useCallback(() => {
+    void authService
+      .signOut()
+      .then(() => router.replace("/auth/login"))
+      .catch((error: unknown) => {
+        showError(
+          error instanceof Error ? error.message : "Unable to sign out.",
+        );
+      });
+  }, [router, showError]);
+  const resolvedLogout =
+    logout === undefined
+      ? { ...DEFAULT_LOGOUT, onLogout: handleLogout }
+      : logout;
 
   const activeNavItem = navigation.find((item) =>
     isNavItemActive(item, pathname),
@@ -77,7 +96,7 @@ export function DashboardShell({
         homeHref={homeHref}
         sidebarContent={sidebarContent}
         user={user}
-        logout={logout}
+        logout={resolvedLogout}
         isOpen={isMobileNavigationOpen}
         onClose={closeMobileNavigation}
       />

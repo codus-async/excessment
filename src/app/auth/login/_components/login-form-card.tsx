@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { AuthCard } from "@/components/auth-card";
+import { authService, getRoleHomePath } from "@/lib/auth/auth-service";
 import {
   authFieldClassName,
   authSubmitButtonClassName,
@@ -18,10 +20,8 @@ type LoginFormValues = {
   password: string;
 };
 
-const AUTH_ERROR_MESSAGE =
-  "Invalid Institutional ID or password. Please verify your credentials or contact the Examination Office.";
-
 export function LoginFormCard() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const { error: showError, dismiss } = useToast();
   const errorToastId = useRef<string | null>(null);
@@ -62,13 +62,24 @@ export function LoginFormCard() {
     };
   }, [errorMessage, showError, dismiss, clearErrors]);
 
-  const onSubmit = handleSubmit(async () => {
+  const onSubmit = handleSubmit(async ({ institutionalId, password }) => {
     clearErrors("root");
 
-    // TODO: replace this simulated request with the real authentication call.
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    setError("root", { type: "server", message: AUTH_ERROR_MESSAGE });
+    try {
+      const session = await authService.signIn({
+        identifier: institutionalId,
+        password,
+      });
+      router.replace(getRoleHomePath(session.user.role));
+    } catch (error) {
+      setError("root", {
+        type: "server",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to sign in. Please try again.",
+      });
+    }
   });
 
   return (
@@ -101,13 +112,13 @@ export function LoginFormCard() {
               htmlFor="institutional-id"
               className="font-sans text-caption-strong text-slate-900"
             >
-              Email
+              Institutional ID or Email
             </label>
             <input
               id="institutional-id"
               type="text"
               autoComplete="username"
-              placeholder="e.g., name@school.edu"
+              placeholder="e.g., STU-2026-042 or name@school.edu"
               aria-invalid={institutionalIdInvalid}
               disabled={isSubmitting}
               className={`${authFieldClassName} ${
@@ -188,6 +199,12 @@ export function LoginFormCard() {
             </span>
           </button>
         </form>
+
+        <p className="font-sans text-small text-slate-500">
+          Demo accounts: STU-2026-042, TUT-014, or ADMIN-001.
+          <br />
+          Password for each: DemoPass123!
+        </p>
       </AuthCard>
     </>
   );

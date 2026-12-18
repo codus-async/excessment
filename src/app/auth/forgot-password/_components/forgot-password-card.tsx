@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { AuthCard } from "@/components/auth-card";
+import { authService } from "@/lib/auth/auth-service";
 import {
   authFieldClassName,
   authSubmitButtonClassName,
@@ -17,6 +18,7 @@ type ForgotPasswordValues = {
 };
 
 export function ForgotPasswordCard() {
+  const [resetLink, setResetLink] = useState<string | null>(null);
   const {
     error: showError,
     success: showSuccess,
@@ -26,14 +28,15 @@ export function ForgotPasswordCard() {
   const {
     register,
     handleSubmit,
+    setError,
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<ForgotPasswordValues>({
     defaultValues: { identifier: "" },
   });
 
-  const identifierInvalid = Boolean(errors.identifier);
-  const errorMessage = errors.identifier?.message;
+  const identifierInvalid = Boolean(errors.identifier || errors.root);
+  const errorMessage = errors.identifier?.message ?? errors.root?.message;
 
   useEffect(() => {
     if (!errorMessage) return;
@@ -56,17 +59,29 @@ export function ForgotPasswordCard() {
   }, [errorMessage, showError, dismiss, clearErrors]);
 
   const onSubmit = handleSubmit(async ({ identifier }) => {
-    // TODO: replace this simulated request with the real password reset call.
-    await new Promise((resolve) => setTimeout(resolve, 700));
+    clearErrors("root");
+    setResetLink(null);
 
-    showSuccess(
-      <>
-        If an account matches{" "}
-        <span className="font-medium break-all">{identifier.trim()}</span>, a
-        password reset link is on its way. The link expires in 30 minutes.
-      </>,
-      { title: "Check your email" },
-    );
+    try {
+      const result = await authService.requestPasswordReset(identifier.trim());
+      setResetLink(result.resetUrl ?? null);
+      showSuccess(
+        <>
+          If an account matches{" "}
+          <span className="font-medium break-all">{identifier.trim()}</span>, a
+          password reset link is on its way. The link expires in 30 minutes.
+        </>,
+        { title: "Check your email" },
+      );
+    } catch (error) {
+      setError("root", {
+        type: "server",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to request a reset link. Please try again.",
+      });
+    }
   });
 
   return (
@@ -90,7 +105,7 @@ export function ForgotPasswordCard() {
         noValidate
         aria-busy={isSubmitting}
         onChange={() => {
-          if (errors.identifier) clearErrors("identifier");
+          if (errors.identifier || errors.root) clearErrors();
         }}
         onSubmit={onSubmit}
       >
@@ -144,6 +159,18 @@ export function ForgotPasswordCard() {
             </Link>
           </div>
         </div>
+
+        {resetLink ? (
+          <p className="font-sans text-small text-slate-600" role="status">
+            Mock email:{" "}
+            <Link
+              href={resetLink}
+              className="font-sans text-caption-strong text-academic-navy underline hover:text-slate-900"
+            >
+              Open password reset link
+            </Link>
+          </p>
+        ) : null}
       </form>
     </AuthCard>
   );

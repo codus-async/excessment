@@ -7,17 +7,24 @@ export const metadata: Metadata = {
 
 type ResetPasswordPageProps = {
   /** The reset endpoint redirects here with ?error=... for invalid links. */
-  searchParams: Promise<{ error?: string | string[] | undefined }>;
+  searchParams: Promise<{
+    error?: string | string[] | undefined;
+    token?: string | string[] | undefined;
+  }>;
 };
 
 export default async function ResetPasswordPage({
   searchParams,
 }: ResetPasswordPageProps) {
-  const { error } = await searchParams;
+  const { error, token } = await searchParams;
+  const resetToken = Array.isArray(token) ? token[0] : token;
 
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center gap-lg bg-slate-canvas px-md py-xl lg:px-xl">
-      <ResetPasswordCard linkError={Boolean(error)} />
+      <ResetPasswordCard
+        token={resetToken}
+        linkError={Boolean(error) || !resetToken}
+      />
     </main>
   );
 }

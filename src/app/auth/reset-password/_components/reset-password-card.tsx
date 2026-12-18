@@ -12,6 +12,7 @@ import { Logo } from "@/components/logo";
 import { PasswordVisibilityToggle } from "@/components/password-visibility-toggle";
 import { SpinnerIcon } from "@/components/spinner-icon";
 import { useToast } from "@/components/toast";
+import { authService } from "@/lib/auth/auth-service";
 
 type ResetPasswordValues = {
   password: string;
@@ -47,9 +48,11 @@ const PASSWORD_REQUIREMENTS: PasswordRequirement[] = [
 ];
 
 export function ResetPasswordCard({
+  token,
   linkError = false,
 }: {
   /** Render the invalid/expired-link state immediately (e.g. `?error=expired`). */
+  token?: string;
   linkError?: boolean;
 }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -65,6 +68,7 @@ export function ResetPasswordCard({
     handleSubmit,
     getValues,
     control,
+    setError,
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordValues>({
@@ -99,14 +103,23 @@ export function ResetPasswordCard({
     };
   }, [errorMessage, showError, dismiss, clearErrors]);
 
-  const onSubmit = handleSubmit(async () => {
-    try {
-      // TODO: replace this simulated request with the real reset call, using
-      // the single-use token carried by the reset link.
-      await new Promise((resolve) => setTimeout(resolve, 800));
+  const onSubmit = handleSubmit(async ({ password }) => {
+    if (!token) {
+      setStatus("error");
+      return;
+    }
 
+    try {
+      await authService.resetPassword(token, password);
       setStatus("success");
-    } catch {
+    } catch (error) {
+      setError("root", {
+        type: "server",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to update your password. Please request a new link.",
+      });
       setStatus("error");
     }
   });

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AuthGuard } from "@/components/auth/auth-guard";
 
 export default function ExaminationLayout({
   children,
@@ -6,8 +7,10 @@ export default function ExaminationLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-slate-canvas">
-      {children}
-    </div>
+    <AuthGuard role="student">
+      <div className="flex h-dvh flex-col overflow-hidden bg-slate-canvas">
+        {children}
+      </div>
+    </AuthGuard>
   );
 }
