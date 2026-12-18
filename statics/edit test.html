@@ -1,0 +1,1107 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S-07: Edit Test &amp; Class Testing Options — Examination Management System</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4176e6',
+        'on-primary': '#0F0F0F',
+        'primary-tint': '#c0d0ee',
+        'headline-navy': '#152443',
+        'harness-glow': '#254163',
+        'canvas': '#f9f8f8',
+        'surface': '#ffffff',
+        'on-surface': '#1e232c',
+        'sky-haze': '#becfea',
+        'glass': '#ebf2f9',
+        'pill-fill': '#e9eef7',
+        'button-dark': '#17181c',
+        'on-button-dark': '#ffffff',
+        'harness-canvas': '#0a0a0a',
+        'harness-card': '#0f0f0f',
+        'code-surface': '#1d1d1d',
+        'harness-pill': '#1e293a',
+        'ink': '#1e232c',
+        'ink-strong': '#121c31',
+        'ink-muted': '#575757',
+        'ink-soft': '#81858c',
+        'on-dark-muted': '#858585',
+        'hairline': '#eae9e9',
+        'pill-border': '#c3ccd9',
+        'chip-border': '#bac5d6',
+        'academic-navy': '#1E3A8A',
+        'on-academic-navy': '#FFFFFF',
+        'slate-canvas': '#F8FAFC',
+        'slate-border': '#E2E8F0',
+        'slate-900': '#0F172A',
+        'on-slate-900': '#FFFFFF',
+        'slate-600': '#475569',
+        'slate-500': '#64748B',
+        'status-success': '#15803D',
+        'status-success-bg': '#F0FDF4',
+        'status-success-border': '#BBF7D0',
+        'status-error': '#B91C1C',
+        'status-error-bg': '#FEF2F2',
+        'status-error-border': '#FECACA',
+        'status-warning': '#B45309',
+        'status-warning-bg': '#FFFBEB',
+        'status-warning-border': '#FDE68A',
+        'status-warning-dot': '#D97706',
+        'navy-tint': '#EFF6FF',
+        'slate-soft': '#F1F5F9',
+        'slate-border-strong': '#CBD5E1',
+        'focus-ring': '#1E3A8A',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'chip': '18px',
+        'xl': '24px',
+        'pill': '100px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'form-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'card-pad': '36px',
+        'xxl': '48px',
+        'section': '80px',
+        'section-lg': '160px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'heading': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'subtitle': ['"DM Sans"', 'sans-serif'],
+        'question': ['"Inter"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'prompt': ['"DM Sans"', 'sans-serif'],
+        'announcement': ['"DM Sans"', 'sans-serif'],
+        'button': ['"DM Sans"', 'sans-serif'],
+        'nav': ['"DM Sans"', 'sans-serif'],
+        'caption': ['"DM Sans"', 'sans-serif'],
+        'small': ['"DM Sans"', 'sans-serif'],
+        'chip': ['"DM Sans"', 'sans-serif'],
+        'micro': ['"DM Sans"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+        'download': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['50px', { lineHeight: '77.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-harness': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '400' }],
+        'display-harness-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'heading-harness': ['36px', { lineHeight: '54px', letterSpacing: '-0.72px', fontWeight: '400' }],
+        'heading-harness-mobile': ['26px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'heading-research': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'heading-research-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'heading-news': ['30px', { lineHeight: '45px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'download-title': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'subtitle': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'portal-title': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'card-title': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title': ['18px', { lineHeight: '27px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'question-stem': ['17px', { lineHeight: '27.2px', letterSpacing: '0px', fontWeight: '400' }],
+        'body': ['16px', { lineHeight: '25.6px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'prompt': ['16px', { lineHeight: '22.4px', letterSpacing: '0px', fontWeight: '400' }],
+        'announcement': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'button': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'nav-link': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-strong': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'small': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'chip': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '500' }],
+        'micro': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'code': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-body': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-button': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;family=Montserrat:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-slate-canvas text-ink font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Left Navigation Sidebar (220px fixed width, aligned with Cyphersment shell) -->
+    <aside class="w-full lg:w-[220px] shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-slate-border lg:min-h-[1024px] flex flex-col py-md lg:py-lg" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <a href="#overview" class="flex items-center gap-sm px-lg pb-lg lg:pb-xl shrink-0" aria-label="Cyphersment Home">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-hidden="true">
+          <path d="M16 2L28 8.5V23.5L16 30L4 23.5V8.5L16 2Z" fill="#1E3A8A"></path>
+          <path d="M16 5.5L24.8 10.3V21.7L16 26.5L7.2 21.7V10.3L16 5.5Z" stroke="#4176E6" stroke-width="1.25"></path>
+          <path d="M19.5 12.2C18.5 11.4 17.3 11 16 11C13.2 11 11 13.2 11 16C11 18.8 13.2 21 16 21C17.4 21 18.7 20.4 19.6 19.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M15.2 16L17.4 18.2L22.2 13" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span data-design-text-token="body-strong" class="font-question text-body-strong font-semibold text-slate-900 tracking-tight">Cyphersment</span>
+      </a>
+
+      <div class="px-md mb-md shrink-0">
+        <div class="flex items-center gap-sm px-sm py-xs rounded-md bg-slate-canvas border border-slate-border shadow-sm">
+          <span class="material-symbols-outlined text-[18px] text-academic-navy shrink-0" aria-hidden="true">school</span>
+          <label for="class-switcher" class="sr-only">Switch Class</label>
+          <select id="class-switcher" aria-label="Switch Class" class="w-full border-0 p-0 pr-6 bg-transparent text-slate-900 font-caption text-caption-strong focus:ring-0 cursor-pointer">
+            <option value="year-2" selected class="text-slate-900 bg-surface">Year 2</option>
+            <option value="year-1" class="text-slate-900 bg-surface">Year 1</option>
+          </select>
+        </div>
+      </div>
+
+      <nav aria-label="Primary Navigation" class="flex-1 flex flex-row lg:flex-col gap-xxs overflow-x-auto">
+        <a href="#overview" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="caption">Overview</span>
+        </a>
+        <a href="#tests" aria-current="page" class="flex items-center gap-sm px-lg py-sm bg-academic-navy text-on-academic-navy font-caption text-caption-strong transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">quiz</span>
+          <span data-design-text-token="caption-strong">Tests</span>
+        </a>
+        <a href="#design" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">design_services</span>
+          <span data-design-text-token="caption">Design</span>
+        </a>
+      </nav>
+
+      <div class="pt-md px-lg mt-auto shrink-0">
+        <button type="button" class="w-full flex items-center gap-sm py-sm rounded text-slate-600 hover:text-status-error font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">logout</span>
+          <span data-design-text-token="caption">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Content Shell -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- 2. Top Global Context Header Bar -->
+      <header class="min-h-[64px] bg-surface border-b border-slate-border/60 px-md lg:px-xl py-sm flex flex-wrap items-center justify-between gap-md">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
+          <span data-design-text-token="small" class="font-small text-small text-slate-500">Tutor</span>
+          <span class="text-slate-500" aria-hidden="true">/</span>
+          <a href="#tests" data-design-text-token="small" class="font-small text-small text-slate-500 hover:text-slate-900 transition-colors">Tests</a>
+          <span class="text-slate-500" aria-hidden="true">/</span>
+          <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Edit Test</span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-lg">
+          <div class="relative flex items-center w-full sm:w-[220px]">
+            <span class="material-symbols-outlined text-[18px] text-slate-500 absolute left-xs pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" aria-label="Search tests" placeholder="Search tests..." class="h-9 w-full pl-8 pr-sm border-0 bg-transparent font-caption text-caption text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-0">
+          </div>
+
+          <div class="flex items-center gap-md">
+            <button type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            </button>
+            <div class="flex items-center gap-sm">
+              <div class="w-8 h-8 rounded-full bg-academic-navy text-on-academic-navy flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">CO</div>
+              <div class="flex flex-col leading-tight">
+                <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Mrs. Chidinma Okafor</span>
+                <span data-design-text-token="small" class="font-small text-small text-slate-500 tabular-nums">TUT-014</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3. Main Content Canvas -->
+      <main class="flex-1 w-full max-w-[1160px] mx-auto p-md lg:p-xl flex flex-col gap-lg">
+
+        <!-- Page Title & Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-col gap-xxs">
+            
+            <div class="flex flex-wrap items-center gap-sm">
+              <h1 data-design-text-token="portal-title" class="font-download text-portal-title text-slate-900">Edit Test Settings</h1>
+              <span class="inline-flex items-center gap-xxs px-sm py-xxs rounded-pill bg-navy-tint text-academic-navy font-code text-micro tabular-nums" data-design-text-token="micro">QO39HXCL</span>
+            </div>
+            <p data-design-text-token="small" class="font-small text-small text-slate-600">Configure schedule, delivery rules, and class testing options for Year 2 Cohort.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-sm">
+            <button type="button" class="inline-flex items-center justify-center h-10 px-md rounded-md border border-slate-border bg-surface text-slate-900 hover:bg-slate-canvas font-button text-button transition-colors duration-state-change ease-state-change">
+              Cancel
+            </button>
+            <button type="button" id="save-test-btn" class="inline-flex items-center justify-center gap-xs h-10 px-lg rounded-md bg-academic-navy text-on-academic-navy hover:bg-headline-navy font-button text-button shadow-sm transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+              <span>Save Changes</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Toast Banner (hidden by default) -->
+        <div id="save-toast" class="hidden items-center justify-between gap-sm px-md py-sm rounded-md bg-status-success-bg border border-status-success-border text-status-success font-caption text-caption-strong" role="status">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span>Test settings and class testing options saved.</span>
+          </div>
+          <button type="button" id="dismiss-toast" aria-label="Dismiss" class="text-status-success hover:opacity-75">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form id="edit-test-form" class="flex flex-col gap-lg">
+
+          <!-- CARD 1: General, Schedule & Instructions -->
+          <section aria-labelledby="section-general-title" class="bg-surface rounded-md border border-slate-border/60 shadow-sm p-lg flex flex-col gap-lg">
+            <div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-slate-border/60">
+              <div>
+                <h2 id="section-general-title" data-design-text-token="title" class="font-title text-title text-slate-900">Test Details &amp; Schedule</h2>
+                <p data-design-text-token="small" class="font-small text-small text-slate-500">Identity, availability window, timing, and student instructions.</p>
+              </div>
+              <div class="flex items-center gap-xs px-sm py-xs rounded-md bg-slate-canvas border border-slate-border">
+                <span data-design-text-token="micro" class="font-micro text-micro uppercase tracking-wider text-slate-500">Length</span>
+                <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900 tabular-nums">20 / 20</span>
+              </div>
+            </div>
+
+            <!-- Row 1: Test Name, Test Code, Level, Order -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-md">
+              <div class="md:col-span-5 flex flex-col gap-xxs">
+                <label for="test-name" data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Test name</label>
+                <input id="test-name" type="text" value="Physics — Week 3 Objective" class="h-10 px-sm rounded-md border border-slate-border bg-surface text-slate-900 font-caption text-caption focus:border-academic-navy focus:ring-1 focus:ring-academic-navy">
+              </div>
+
+              <div class="md:col-span-3 flex flex-col gap-xxs">
+                <label for="test-code" data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Test code</label>
+                <div class="relative flex items-center">
+                  <input id="test-code" type="text" value="QO39HXCL" readonly class="h-10 w-full pl-sm pr-10 rounded-md border border-slate-border bg-slate-canvas text-slate-900 font-code text-code tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-academic-navy">
+                  <button type="button" id="copy-code-btn" aria-label="Copy test code" title="Copy test code" class="absolute right-xs inline-flex items-center justify-center w-7 h-7 rounded text-slate-500 hover:text-academic-navy hover:bg-surface transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="md:col-span-2 flex flex-col gap-xxs">
+                <label for="test-level" data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Level</label>
+                <select id="test-level" class="h-10 px-sm rounded-md border border-slate-border bg-surface text-slate-900 font-caption text-caption focus:border-academic-navy focus:ring-1 focus:ring-academic-navy cursor-pointer">
+                  <option value="none">None</option>
+                  <option value="hide">Hide</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="12">12</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-2 flex flex-col gap-xxs">
+                <label for="test-order" data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Order</label>
+                <select id="test-order" class="h-10 px-sm rounded-md border border-slate-border bg-surface text-slate-900 font-caption text-caption focus:border-academic-navy focus:ring-1 focus:ring-academic-navy cursor-pointer">
+                  <option value="random" selected>Random</option>
+                  <option value="fixed">Fixed</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 2: Assigned, Expires, Time Limit -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+              <!-- Assigned -->
+              <div class="flex flex-col gap-xs p-md rounded-md bg-slate-canvas border border-slate-border/80">
+                <div class="flex items-center justify-between gap-xs">
+                  <label for="assigned-preset" data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Assigned</label>
+                  <span data-design-text-token="micro" class="font-code text-micro text-slate-600 tabular-nums">2026.12.11 1:48</span>
+                </div>
+                <select id="assigned-preset" class="h-9 px-sm rounded-md border border-slate-border bg-surface text-slate-900 font-caption text-caption focus:border-academic-navy focus:ring-1 focus:ring-academic-navy cursor-pointer">
+                  <option value="custom" selected>2026.12.11 1:48</option>
+                  <option value="not-yet">Not yet</option>
+                  <option value="yesterday">Yesterday</option>
+                  <option value="today">Today</option>
+                  <option value="tomorrow">Tomorrow</option>
+                  <option value="other">Other…</option>
+                </select>
+                <input id="assigned-other" type="text" placeholder="YYYY.MM.DD HH:MM" value="2026.12.11 1:48" class="hidden h-9 px-sm rounded-md border border-slate-border bg-surface text-slate-900 font-code text-small focus:border-academic-navy focus:ring-1 focus:ring-academic-navy">
+              </div>
+
+              <!-- Expires -->
+              <div class="flex flex-col gap-xs p-md rounded-md bg-slate-canvas border border-slate-border/80">
+                <div class="flex items-center justify-between gap-xs">
+                  <label for="expires-preset" data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Expires</label>
+                  <span id="expires-badge" data-design-text-token="micro" class="font-micro text-micro text-slate-500">No deadline</span>
+                </div>
+                <select id="expires-preset" class="h-9 px-sm rounded-md border border-slate-border bg-surface text-slate-900 font-caption text-caption focus:border-academic-navy focus:ring-1 focus:ring-academic-navy cursor-pointer">
+                  <option value="never" selected>Never</option>
+                  <option value="yesterday">Yesterday</option>
+                  <option value="today">Today</option>
+                  <option value="tomorrow">Tomorrow</option>
+                  <option value="other">Other…</option>
+                </select>
+                <input id="expires-other" type="text" placeholder="YYYY.MM.DD HH:MM" class="hidden h-9 px-sm rounded-md border border-slate-border bg-surface text-slate-900 font-code text-small focus:border-academic-navy focus:ring-1 focus:ring-academic-navy">
+              </div>
+
+              <!-- Time limit -->
+              <div class="flex flex-col gap-xs p-md rounded-md bg-slate-canvas border border-slate-border/80">
+                <div class="flex items-center justify-between gap-xs">
+                  <label for="time-limit" data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Time limit</label>
+                  <span data-design-text-token="micro" class="font-micro text-micro text-slate-500">mm:ss</span>
+                </div>
+                <select id="time-limit" class="h-9 px-sm rounded-md border border-slate-border bg-surface text-slate-900 font-caption text-caption tabular-nums focus:border-academic-navy focus:ring-1 focus:ring-academic-navy cursor-pointer">
+                  <option value="0:30">0:30</option>
+                  <option value="1:00">1:00</option>
+                  <option value="2:00">2:00</option>
+                  <option value="3:00">3:00</option>
+                  <option value="4:00">4:00</option>
+                  <option value="5:00">5:00</option>
+                  <option value="10:00">10:00</option>
+                  <option value="15:00">15:00</option>
+                  <option value="20:00">20:00</option>
+                  <option value="30:00">30:00</option>
+                  <option value="40:00">40:00</option>
+                  <option value="50:00" selected>50:00</option>
+                  <option value="60:00">60:00</option>
+                  <option value="90:00">90:00</option>
+                  <option value="other">Other…</option>
+                </select>
+                <input id="time-limit-other" type="text" placeholder="Custom (e.g. 45:00)" class="hidden h-9 px-sm rounded-md border border-slate-border bg-surface text-slate-900 font-code text-small focus:border-academic-navy focus:ring-1 focus:ring-academic-navy">
+              </div>
+            </div>
+
+            <!-- Row 3: Instructions -->
+            <div class="flex flex-col gap-xxs">
+              <label for="test-instructions" data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Instructions</label>
+              <textarea id="test-instructions" rows="3" placeholder="Enter instructions shown to students before starting the test..." class="w-full p-sm rounded-md border border-slate-border bg-surface text-slate-900 font-caption text-caption placeholder:text-slate-500 focus:border-academic-navy focus:ring-1 focus:ring-academic-navy">Answer all 20 objective questions within the allotted time. Show clear reasoning in your rough work and avoid refreshing the browser once the timer begins.</textarea>
+            </div>
+          </section>
+
+          <!-- CARD 2: Class Testing Options -->
+          <section aria-labelledby="section-options-title" class="bg-surface rounded-md border border-slate-border/60 shadow-sm p-lg flex flex-col gap-lg">
+            <div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-slate-border/60">
+              <div>
+                <h2 id="section-options-title" data-design-text-token="title" class="font-title text-title text-slate-900">Class Testing Options</h2>
+                <p data-design-text-token="small" class="font-small text-small text-slate-500">Control student runner behavior, grading rules, navigation, and feedback.</p>
+              </div>
+              <label class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-slate-canvas border border-slate-border cursor-pointer select-none hover:bg-navy-tint/50 transition-colors">
+                <input type="checkbox" id="use-as-default" class="w-4 h-4 rounded border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Use as default</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+
+              <!-- Left Column: Interface, Timer & Grading -->
+              <div class="flex flex-col gap-lg">
+
+                <!-- Animate & Autosave row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+                  <!-- Animate -->
+                  <div class="flex flex-col gap-xs">
+                    <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Animate</span>
+                    <div class="inline-flex rounded-md border border-slate-border bg-slate-canvas p-xxs" role="radiogroup" aria-label="Animate">
+                      <label class="flex-1 text-center cursor-pointer">
+                        <input type="radio" name="animate" value="yes" checked class="sr-only peer">
+                        <span class="block py-xs px-sm rounded font-caption text-caption-strong text-slate-600 peer-checked:bg-surface peer-checked:text-academic-navy peer-checked:shadow-sm transition-all">Yes</span>
+                      </label>
+                      <label class="flex-1 text-center cursor-pointer">
+                        <input type="radio" name="animate" value="no" class="sr-only peer">
+                        <span class="block py-xs px-sm rounded font-caption text-caption-strong text-slate-600 peer-checked:bg-surface peer-checked:text-academic-navy peer-checked:shadow-sm transition-all">No</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Autosave -->
+                  <div class="flex flex-col gap-xs">
+                    <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Autosave</span>
+                    <div class="inline-flex rounded-md border border-slate-border bg-slate-canvas p-xxs" role="radiogroup" aria-label="Autosave">
+                      <label class="flex-1 text-center cursor-pointer">
+                        <input type="radio" name="autosave" value="on" checked class="sr-only peer">
+                        <span class="block py-xs px-xs rounded font-small text-small font-medium text-slate-600 peer-checked:bg-surface peer-checked:text-academic-navy peer-checked:shadow-sm transition-all whitespace-nowrap">Autosave on +</span>
+                      </label>
+                      <label class="flex-1 text-center cursor-pointer">
+                        <input type="radio" name="autosave" value="off" class="sr-only peer">
+                        <span class="block py-xs px-xs rounded font-small text-small font-medium text-slate-600 peer-checked:bg-surface peer-checked:text-academic-navy peer-checked:shadow-sm transition-all whitespace-nowrap">Autosave off –</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Clock Behavior -->
+                <div class="flex flex-col gap-xs pt-sm border-t border-slate-border/60">
+                  <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Clock Behavior</span>
+                  <div class="flex flex-col gap-xs">
+                    <label class="flex items-center gap-sm p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50 hover:bg-slate-canvas cursor-pointer transition-colors">
+                      <input type="radio" name="clock_behavior" value="pause" checked class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                      <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Clock pauses on exit</span>
+                    </label>
+                    <label class="flex items-center gap-sm p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50 hover:bg-slate-canvas cursor-pointer transition-colors">
+                      <input type="radio" name="clock_behavior" value="never" class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                      <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Clock never pauses</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Grade Saving & Retries -->
+                <div class="flex flex-col gap-xs pt-sm border-t border-slate-border/60">
+                  <div class="flex items-center justify-between gap-md">
+                    <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Grade Saving &amp; Retries</span>
+                    <div class="flex items-center gap-xs">
+                      <label for="allow-retries" data-design-text-token="small" class="font-small text-small text-slate-600">Allow retries</label>
+                      <select id="allow-retries" class="h-8 pl-sm pr-7 rounded-md border border-slate-border bg-surface text-slate-900 font-caption text-caption-strong tabular-nums focus:border-academic-navy focus:ring-1 focus:ring-academic-navy cursor-pointer">
+                        <option value="0" selected>0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="100">100</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col gap-xs mt-xxs">
+                    <label class="flex items-center gap-sm p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50 hover:bg-slate-canvas cursor-pointer transition-colors">
+                      <input type="radio" name="grade_saving" value="always" checked class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                      <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Always save grades</span>
+                    </label>
+                    <label class="flex flex-wrap items-center gap-sm p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50 hover:bg-slate-canvas cursor-pointer transition-colors">
+                      <input type="radio" name="grade_saving" value="threshold" class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                      <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Save grades when score ≥</span>
+                      <div class="inline-flex items-center gap-xxs">
+                        <input id="grade-threshold-input" type="number" min="0" max="100" value="50" disabled class="w-16 h-8 px-xs rounded border border-slate-border bg-surface text-slate-900 font-caption text-caption tabular-nums text-center disabled:opacity-50 disabled:bg-slate-soft focus:border-academic-navy focus:ring-1 focus:ring-academic-navy">
+                        <span data-design-text-token="caption" class="font-caption text-caption text-slate-600">%</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Right Column: Results Display, Navigation & Live Progress -->
+              <div class="flex flex-col gap-lg">
+
+                <!-- Results Visibility -->
+                <div class="flex flex-col gap-xs">
+                  <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Results When Finished</span>
+                  <div class="flex flex-col gap-xs">
+                    <label class="flex items-center gap-sm p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50 hover:bg-slate-canvas cursor-pointer transition-colors">
+                      <input type="radio" name="results_visibility" value="detailed" checked class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                      <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Show detailed results when finished</span>
+                    </label>
+                    <label class="flex items-center gap-sm p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50 hover:bg-slate-canvas cursor-pointer transition-colors">
+                      <input type="radio" name="results_visibility" value="grade_only" class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                      <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Show grade alone when finished</span>
+                    </label>
+                    <label class="flex items-center gap-sm p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50 hover:bg-slate-canvas cursor-pointer transition-colors">
+                      <input type="radio" name="results_visibility" value="none" class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                      <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Do not show results when finished</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Navigation & Answer Changing -->
+                <div class="flex flex-col gap-xs pt-sm border-t border-slate-border/60">
+                  <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Navigation</span>
+                  <div class="flex flex-col gap-xs">
+                    <label class="flex items-center gap-sm p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50 hover:bg-slate-canvas cursor-pointer transition-colors">
+                      <input type="radio" name="navigation" value="forward_only" class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                      <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Students may only navigate forward</span>
+                    </label>
+                    <div class="flex flex-col gap-xs p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50">
+                      <label class="flex items-center gap-sm cursor-pointer">
+                        <input type="radio" name="navigation" value="backward" checked class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                        <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Students may navigate backward</span>
+                      </label>
+                      <label class="flex items-center gap-xs pl-6 pt-xxs cursor-pointer">
+                        <input type="checkbox" id="can-change-answers" checked class="w-4 h-4 rounded border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                        <span data-design-text-token="small" class="font-small text-small text-slate-600">can change answers</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Progress Display While Testing -->
+                <div class="flex flex-col gap-xs pt-sm border-t border-slate-border/60">
+                  <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Progress While Testing</span>
+                  <div class="flex flex-col gap-xs">
+                    <label class="flex items-center gap-sm p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50 hover:bg-slate-canvas cursor-pointer transition-colors">
+                      <input type="radio" name="progress_display" value="complete" checked class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                      <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Show number complete while testing</span>
+                    </label>
+                    <label class="flex items-center gap-sm p-sm rounded-md border border-slate-border/80 bg-slate-canvas/50 hover:bg-slate-canvas cursor-pointer transition-colors">
+                      <input type="radio" name="progress_display" value="right_wrong" class="w-4 h-4 border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                      <span data-design-text-token="caption" class="font-caption text-caption text-slate-900">Show number right / wrong while testing</span>
+                    </label>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+          </section>
+
+          <!-- CARD 3: Test Questions -->
+          <section aria-labelledby="section-questions-title" class="bg-surface rounded-md border border-slate-border/60 shadow-sm p-lg flex flex-col gap-md">
+            <!-- Section Header -->
+            <div class="flex flex-wrap items-center justify-between gap-md pb-sm border-b border-slate-border/60">
+              <div class="flex items-center gap-sm">
+                <h2 id="section-questions-title" data-design-text-token="title" class="font-title text-title text-slate-900">Test Questions</h2>
+                <span data-design-text-token="micro" class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas border border-slate-border font-micro text-micro text-slate-600 tabular-nums">6 Questions</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-md">
+                <!-- Show Answers Toggle -->
+                <label class="inline-flex items-center gap-xs cursor-pointer select-none">
+                  <span data-design-text-token="small" class="font-small text-small text-slate-600">Show Answers</span>
+                  <div class="relative inline-flex items-center">
+                    <input type="checkbox" id="toggle-answers" checked class="sr-only peer">
+                    <div class="w-9 h-5 bg-slate-border-strong rounded-full peer peer-checked:bg-academic-navy transition-colors after:content-[&#39;&#39;] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                  </div>
+                </label>
+
+                <!-- Layout Switcher (List vs 2-col Grid) -->
+                <div class="inline-flex rounded-md border border-slate-border bg-slate-canvas p-xxs" role="group" aria-label="Question layout">
+                  <button type="button" id="layout-list-btn" aria-pressed="true" title="List view" class="inline-flex items-center justify-center w-7 h-7 rounded bg-surface text-academic-navy shadow-sm transition-all">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">view_agenda</span>
+                  </button>
+                  <button type="button" id="layout-grid-btn" aria-pressed="false" title="Grid view" class="inline-flex items-center justify-center w-7 h-7 rounded text-slate-500 hover:text-slate-900 transition-all">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">grid_view</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clean Single-Row Action Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex flex-wrap items-center gap-xs">
+                <label class="inline-flex items-center gap-xs h-8 px-sm rounded-md border border-slate-border bg-slate-canvas text-slate-900 font-chip text-chip cursor-pointer hover:bg-navy-tint/40 transition-colors">
+                  <input type="checkbox" id="select-all-questions" class="w-4 h-4 rounded border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer">
+                  <span>Select all</span>
+                </label>
+                <button type="button" id="shuffle-questions-btn" class="inline-flex items-center gap-xxs h-8 px-sm rounded-md border border-slate-border bg-surface text-slate-700 hover:border-academic-navy/50 hover:text-academic-navy font-chip text-chip transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shuffle</span>
+                  <span>Shuffle</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-xxs h-8 px-sm rounded-md border border-slate-border bg-surface text-slate-700 hover:border-academic-navy/50 hover:text-academic-navy font-chip text-chip transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_vert</span>
+                  <span>Reorder</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-xxs h-8 px-sm rounded-md border border-slate-border bg-surface text-slate-700 hover:border-academic-navy/50 hover:text-academic-navy font-chip text-chip transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">rule</span>
+                  <span>Exemptions</span>
+                </button>
+                
+              </div>
+
+              <button type="button" class="inline-flex items-center gap-xxs h-8 px-md rounded-md bg-navy-tint text-academic-navy hover:bg-academic-navy hover:text-on-academic-navy font-chip text-chip transition-colors">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                <span>Insert Question</span>
+              </button>
+            </div>
+
+            <!-- Clean Question List -->
+            <div id="questions-grid" class="grid grid-cols-1 gap-sm">
+
+              <!-- Question 1 -->
+              <article class="question-card rounded-md border border-slate-border/70 bg-surface p-md flex flex-col gap-sm hover:border-academic-navy/40 transition-colors">
+                <div class="flex items-start justify-between gap-md">
+                  <div class="flex items-start gap-sm min-w-0">
+                    <input type="checkbox" aria-label="Select Question 1" class="question-checkbox mt-xxs w-4 h-4 rounded border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer shrink-0">
+                    <span class="mt-xxs font-code text-micro text-slate-500 tabular-nums shrink-0">01</span>
+                    <p data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">An actuator is a component that:</p>
+                  </div>
+                  <div class="flex items-center gap-xs shrink-0">
+                    
+                    <button type="button" aria-label="Edit Question 1" title="Edit Question" class="inline-flex items-center justify-center w-7 h-7 rounded text-slate-400 hover:text-academic-navy hover:bg-slate-canvas transition-colors">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="pl-11 grid grid-cols-1 sm:grid-cols-2 gap-xs">
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">A</span>
+                    <span>Stores programs permanently</span>
+                  </div>
+                  <div class="answer-option flex items-center justify-between gap-xs px-sm py-xs rounded bg-navy-tint/70 font-small text-small text-academic-navy font-medium" data-correct="true">
+                    <div class="flex items-center gap-xs min-w-0">
+                      <span class="answer-letter font-code text-micro text-academic-navy font-semibold shrink-0">B</span>
+                      <span>Converts an electrical signal into movement, force or sound</span>
+                    </div>
+                    
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">C</span>
+                    <span>Supplies power to the Arduino</span>
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">D</span>
+                    <span>Converts a physical condition into an electrical signal</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Question 2 -->
+              <article class="question-card rounded-md border border-slate-border/70 bg-surface p-md flex flex-col gap-sm hover:border-academic-navy/40 transition-colors">
+                <div class="flex items-start justify-between gap-md">
+                  <div class="flex items-start gap-sm min-w-0">
+                    <input type="checkbox" aria-label="Select Question 2" class="question-checkbox mt-xxs w-4 h-4 rounded border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer shrink-0">
+                    <span class="mt-xxs font-code text-micro text-slate-500 tabular-nums shrink-0">02</span>
+                    <p data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Which of the following is an actuator?</p>
+                  </div>
+                  <div class="flex items-center gap-xs shrink-0">
+                    
+                    <button type="button" aria-label="Edit Question 2" title="Edit Question" class="inline-flex items-center justify-center w-7 h-7 rounded text-slate-400 hover:text-academic-navy hover:bg-slate-canvas transition-colors">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="pl-11 grid grid-cols-1 sm:grid-cols-2 gap-xs">
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">A</span>
+                    <span>A PIR sensor</span>
+                  </div>
+                  <div class="answer-option flex items-center justify-between gap-xs px-sm py-xs rounded bg-navy-tint/70 font-small text-small text-academic-navy font-medium" data-correct="true">
+                    <div class="flex items-center gap-xs min-w-0">
+                      <span class="answer-letter font-code text-micro text-academic-navy font-semibold shrink-0">B</span>
+                      <span>A servo motor</span>
+                    </div>
+                    
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">C</span>
+                    <span>A DHT11 sensor</span>
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">D</span>
+                    <span>An HC-SR04 sensor</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Question 3 -->
+              <article class="question-card rounded-md border border-slate-border/70 bg-surface p-md flex flex-col gap-sm hover:border-academic-navy/40 transition-colors">
+                <div class="flex items-start justify-between gap-md">
+                  <div class="flex items-start gap-sm min-w-0">
+                    <input type="checkbox" aria-label="Select Question 3" class="question-checkbox mt-xxs w-4 h-4 rounded border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer shrink-0">
+                    <span class="mt-xxs font-code text-micro text-slate-500 tabular-nums shrink-0">03</span>
+                    <p data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">A DC motor must not be connected directly to an Arduino pin because:</p>
+                  </div>
+                  <div class="flex items-center gap-xs shrink-0">
+                    
+                    <button type="button" aria-label="Edit Question 3" title="Edit Question" class="inline-flex items-center justify-center w-7 h-7 rounded text-slate-400 hover:text-academic-navy hover:bg-slate-canvas transition-colors">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="pl-11 grid grid-cols-1 sm:grid-cols-2 gap-xs">
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">A</span>
+                    <span>Motors work only with the Servo library</span>
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">B</span>
+                    <span>A motor needs a signal of 0 V to run</span>
+                  </div>
+                  <div class="answer-option flex items-center justify-between gap-xs px-sm py-xs rounded bg-navy-tint/70 font-small text-small text-academic-navy font-medium" data-correct="true">
+                    <div class="flex items-center gap-xs min-w-0">
+                      <span class="answer-letter font-code text-micro text-academic-navy font-semibold shrink-0">C</span>
+                      <span>A pin can safely supply only about 40 mA, but a motor can draw far more</span>
+                    </div>
+                    
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">D</span>
+                    <span>The pin cannot be set to HIGH</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Question 4 -->
+              <article class="question-card rounded-md border border-slate-border/70 bg-surface p-md flex flex-col gap-sm hover:border-academic-navy/40 transition-colors">
+                <div class="flex items-start justify-between gap-md">
+                  <div class="flex items-start gap-sm min-w-0">
+                    <input type="checkbox" aria-label="Select Question 4" class="question-checkbox mt-xxs w-4 h-4 rounded border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer shrink-0">
+                    <span class="mt-xxs font-code text-micro text-slate-500 tabular-nums shrink-0">04</span>
+                    <p data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">A motor driver such as the L298N is used to:</p>
+                  </div>
+                  <div class="flex items-center gap-xs shrink-0">
+                    
+                    <button type="button" aria-label="Edit Question 4" title="Edit Question" class="inline-flex items-center justify-center w-7 h-7 rounded text-slate-400 hover:text-academic-navy hover:bg-slate-canvas transition-colors">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="pl-11 grid grid-cols-1 sm:grid-cols-2 gap-xs">
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">A</span>
+                    <span>Convert the motor into a servo</span>
+                  </div>
+                  <div class="answer-option flex items-center justify-between gap-xs px-sm py-xs rounded bg-navy-tint/70 font-small text-small text-academic-navy font-medium" data-correct="true">
+                    <div class="flex items-center gap-xs min-w-0">
+                      <span class="answer-letter font-code text-micro text-academic-navy font-semibold shrink-0">B</span>
+                      <span>Switch a large motor current using small control signals from the Arduino</span>
+                    </div>
+                    
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">C</span>
+                    <span>Measure the speed of the motor</span>
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">D</span>
+                    <span>Store the sketch in memory</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Question 5 -->
+              <article class="question-card rounded-md border border-slate-border/70 bg-surface p-md flex flex-col gap-sm hover:border-academic-navy/40 transition-colors">
+                <div class="flex items-start justify-between gap-md">
+                  <div class="flex items-start gap-sm min-w-0">
+                    <input type="checkbox" aria-label="Select Question 5" class="question-checkbox mt-xxs w-4 h-4 rounded border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer shrink-0">
+                    <span class="mt-xxs font-code text-micro text-slate-500 tabular-nums shrink-0">05</span>
+                    <p data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">On an L298N channel, setting IN1 to LOW and IN2 to HIGH makes the motor:</p>
+                  </div>
+                  <div class="flex items-center gap-xs shrink-0">
+                    
+                    <button type="button" aria-label="Edit Question 5" title="Edit Question" class="inline-flex items-center justify-center w-7 h-7 rounded text-slate-400 hover:text-academic-navy hover:bg-slate-canvas transition-colors">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="pl-11 grid grid-cols-1 sm:grid-cols-2 gap-xs">
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">A</span>
+                    <span>Spin forward</span>
+                  </div>
+                  <div class="answer-option flex items-center justify-between gap-xs px-sm py-xs rounded bg-navy-tint/70 font-small text-small text-academic-navy font-medium" data-correct="true">
+                    <div class="flex items-center gap-xs min-w-0">
+                      <span class="answer-letter font-code text-micro text-academic-navy font-semibold shrink-0">B</span>
+                      <span>Spin in reverse</span>
+                    </div>
+                    
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">C</span>
+                    <span>Stop and stay powered off for good</span>
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">D</span>
+                    <span>Spin forward at half speed</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Question 6 -->
+              <article class="question-card rounded-md border border-slate-border/70 bg-surface p-md flex flex-col gap-sm hover:border-academic-navy/40 transition-colors">
+                <div class="flex items-start justify-between gap-md">
+                  <div class="flex items-start gap-sm min-w-0">
+                    <input type="checkbox" aria-label="Select Question 6" class="question-checkbox mt-xxs w-4 h-4 rounded border-slate-border text-academic-navy focus:ring-academic-navy cursor-pointer shrink-0">
+                    <span class="mt-xxs font-code text-micro text-slate-500 tabular-nums shrink-0">06</span>
+                    <p data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">The ENA pin of the L298N is used to control the motor’s:</p>
+                  </div>
+                  <div class="flex items-center gap-xs shrink-0">
+                    
+                    <button type="button" aria-label="Edit Question 6" title="Edit Question" class="inline-flex items-center justify-center w-7 h-7 rounded text-slate-400 hover:text-academic-navy hover:bg-slate-canvas transition-colors">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="pl-11 grid grid-cols-1 sm:grid-cols-2 gap-xs">
+                  <div class="answer-option flex items-center justify-between gap-xs px-sm py-xs rounded bg-navy-tint/70 font-small text-small text-academic-navy font-medium" data-correct="true">
+                    <div class="flex items-center gap-xs min-w-0">
+                      <span class="answer-letter font-code text-micro text-academic-navy font-semibold shrink-0">A</span>
+                      <span>Speed, using a PWM signal</span>
+                    </div>
+                    
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">B</span>
+                    <span>Temperature</span>
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">C</span>
+                    <span>Direction only</span>
+                  </div>
+                  <div class="flex items-center gap-xs px-sm py-xs rounded bg-slate-canvas/70 font-small text-small text-slate-600">
+                    <span class="font-code text-micro text-slate-500 shrink-0">D</span>
+                    <span>Colour</span>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+
+            <!-- Pagination Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-sm pt-md border-t border-slate-border/60">
+              <p id="pagination-summary" data-design-text-token="small" class="font-small text-small text-slate-500 tabular-nums">Showing 1–6 of 20 questions</p>
+              <nav aria-label="Questions pagination" class="flex items-center gap-xxs">
+                <button type="button" id="page-prev-btn" aria-label="Previous page" disabled class="inline-flex items-center justify-center h-8 px-sm rounded-md border border-slate-border bg-surface text-slate-600 hover:bg-slate-canvas disabled:opacity-40 disabled:pointer-events-none font-chip text-chip transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_left</span>
+                  <span>Prev</span>
+                </button>
+                <button type="button" data-page="1" aria-current="page" class="page-num-btn inline-flex items-center justify-center w-8 h-8 rounded-md bg-academic-navy text-on-academic-navy font-chip text-chip tabular-nums transition-colors">1</button>
+                <button type="button" data-page="2" class="page-num-btn inline-flex items-center justify-center w-8 h-8 rounded-md border border-slate-border bg-surface text-slate-700 hover:bg-slate-canvas font-chip text-chip tabular-nums transition-colors">2</button>
+                <button type="button" data-page="3" class="page-num-btn inline-flex items-center justify-center w-8 h-8 rounded-md border border-slate-border bg-surface text-slate-700 hover:bg-slate-canvas font-chip text-chip tabular-nums transition-colors">3</button>
+                <button type="button" data-page="4" class="page-num-btn inline-flex items-center justify-center w-8 h-8 rounded-md border border-slate-border bg-surface text-slate-700 hover:bg-slate-canvas font-chip text-chip tabular-nums transition-colors">4</button>
+                <button type="button" id="page-next-btn" aria-label="Next page" class="inline-flex items-center justify-center h-8 px-sm rounded-md border border-slate-border bg-surface text-slate-700 hover:bg-slate-canvas disabled:opacity-40 disabled:pointer-events-none font-chip text-chip transition-colors">
+                  <span>Next</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+                </button>
+              </nav>
+            </div>
+          </section>
+
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Toggle "Other" custom inputs for Assigned, Expires, Time limit
+      function bindOtherToggle(selectId, inputId) {
+        var select = document.getElementById(selectId);
+        var input = document.getElementById(inputId);
+        if (!select || !input) return;
+        select.addEventListener('change', function () {
+          if (select.value === 'other') {
+            input.classList.remove('hidden');
+            input.focus();
+          } else {
+            input.classList.add('hidden');
+          }
+        });
+      }
+      bindOtherToggle('assigned-preset', 'assigned-other');
+      bindOtherToggle('expires-preset', 'expires-other');
+      bindOtherToggle('time-limit', 'time-limit-other');
+
+      // Enable/disable threshold % input based on Grade Saving radio
+      var gradeRadios = document.querySelectorAll('input[name="grade_saving"]');
+      var thresholdInput = document.getElementById('grade-threshold-input');
+      gradeRadios.forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          if (thresholdInput) {
+            thresholdInput.disabled = !(radio.value === 'threshold' && radio.checked);
+          }
+        });
+      });
+
+      // Enable/disable "can change answers" checkbox based on Navigation radio
+      var navRadios = document.querySelectorAll('input[name="navigation"]');
+      var canChangeCheckbox = document.getElementById('can-change-answers');
+      navRadios.forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          if (canChangeCheckbox) {
+            var isForwardOnly = (radio.value === 'forward_only' && radio.checked);
+            canChangeCheckbox.disabled = isForwardOnly;
+            if (isForwardOnly) canChangeCheckbox.checked = false;
+          }
+        });
+      });
+
+      // Copy test code feedback
+      var copyBtn = document.getElementById('copy-code-btn');
+      var testCodeInput = document.getElementById('test-code');
+      if (copyBtn && testCodeInput) {
+        copyBtn.addEventListener('click', function () {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(testCodeInput.value).catch(function () {});
+          }
+          var icon = copyBtn.querySelector('.material-symbols-outlined');
+          if (icon) {
+            icon.textContent = 'check';
+            setTimeout(function () { icon.textContent = 'content_copy'; }, 1200);
+          }
+        });
+      }
+
+      // Save toast feedback
+      var saveBtn = document.getElementById('save-test-btn');
+      var toast = document.getElementById('save-toast');
+      var dismissToast = document.getElementById('dismiss-toast');
+      if (saveBtn && toast) {
+        saveBtn.addEventListener('click', function () {
+          toast.classList.remove('hidden');
+          toast.classList.add('flex');
+        });
+      }
+      if (dismissToast && toast) {
+        dismissToast.addEventListener('click', function () {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        });
+      }
+
+      // Questions toolbar interactivity
+      var selectAllQuestions = document.getElementById('select-all-questions');
+      var questionCheckboxes = document.querySelectorAll('.question-checkbox');
+      if (selectAllQuestions) {
+        selectAllQuestions.addEventListener('change', function () {
+          questionCheckboxes.forEach(function (cb) { cb.checked = selectAllQuestions.checked; });
+        });
+      }
+
+      var toggleAnswers = document.getElementById('toggle-answers');
+      var answerOptions = document.querySelectorAll('.answer-option');
+      if (toggleAnswers) {
+        toggleAnswers.addEventListener('change', function () {
+          var show = toggleAnswers.checked;
+          answerOptions.forEach(function (opt) {
+            var letter = opt.querySelector('.answer-letter');
+            var check = opt.querySelector('.answer-check');
+            if (show) {
+              opt.classList.remove('bg-slate-canvas/70', 'text-slate-600');
+              opt.classList.add('bg-navy-tint/70', 'text-academic-navy', 'font-medium');
+              if (letter) {
+                letter.classList.remove('text-slate-400');
+                letter.classList.add('text-academic-navy', 'font-semibold');
+              }
+              if (check) check.classList.remove('hidden');
+            } else {
+              opt.classList.remove('bg-navy-tint/70', 'text-academic-navy', 'font-medium');
+              opt.classList.add('bg-slate-canvas/70', 'text-slate-600');
+              if (letter) {
+                letter.classList.remove('text-academic-navy', 'font-semibold');
+                letter.classList.add('text-slate-400');
+              }
+              if (check) check.classList.add('hidden');
+            }
+          });
+        });
+      }
+
+      var gridBtn = document.getElementById('layout-grid-btn');
+      var listBtn = document.getElementById('layout-list-btn');
+      var questionsGrid = document.getElementById('questions-grid');
+      if (gridBtn && listBtn && questionsGrid) {
+        gridBtn.addEventListener('click', function () {
+          questionsGrid.classList.remove('md:grid-cols-1');
+          questionsGrid.classList.add('md:grid-cols-2');
+          gridBtn.setAttribute('aria-pressed', 'true');
+          listBtn.setAttribute('aria-pressed', 'false');
+          gridBtn.className = 'inline-flex items-center justify-center w-7 h-7 rounded bg-surface text-academic-navy shadow-sm transition-all';
+          listBtn.className = 'inline-flex items-center justify-center w-7 h-7 rounded text-slate-500 hover:text-slate-900 transition-all';
+        });
+        listBtn.addEventListener('click', function () {
+          questionsGrid.classList.remove('md:grid-cols-2');
+          questionsGrid.classList.add('md:grid-cols-1');
+          listBtn.setAttribute('aria-pressed', 'true');
+          gridBtn.setAttribute('aria-pressed', 'false');
+          listBtn.className = 'inline-flex items-center justify-center w-7 h-7 rounded bg-surface text-academic-navy shadow-sm transition-all';
+          gridBtn.className = 'inline-flex items-center justify-center w-7 h-7 rounded text-slate-500 hover:text-slate-900 transition-all';
+        });
+      }
+
+      var pointInputs = document.querySelectorAll('.question-points');
+      var totalPointsBadge = document.getElementById('total-points-badge');
+      function updateTotalPoints() {
+        if (!totalPointsBadge) return;
+        var sum = 0;
+        pointInputs.forEach(function (inp) {
+          sum += Math.max(0, parseInt(inp.value || '0', 10));
+        });
+        totalPointsBadge.textContent = String(sum);
+      }
+      pointInputs.forEach(function (inp) {
+        inp.addEventListener('input', updateTotalPoints);
+      });
+
+      var shuffleBtn = document.getElementById('shuffle-questions-btn');
+      if (shuffleBtn && questionsGrid) {
+        shuffleBtn.addEventListener('click', function () {
+          var cards = Array.prototype.slice.call(questionsGrid.children);
+          for (var i = cards.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            questionsGrid.appendChild(cards[j]);
+            cards.splice(j, 1);
+          }
+        });
+      }
+
+      // Questions pagination interactivity
+      var currentPage = 1;
+      var totalPages = 4;
+      var pageSummary = document.getElementById('pagination-summary');
+      var prevBtn = document.getElementById('page-prev-btn');
+      var nextBtn = document.getElementById('page-next-btn');
+      var pageBtns = document.querySelectorAll('.page-num-btn');
+      var pageRanges = { 1: '1–6', 2: '7–12', 3: '13–18', 4: '19–20' };
+
+      function setPage(page) {
+        currentPage = Math.max(1, Math.min(totalPages, page));
+        if (pageSummary) {
+          pageSummary.textContent = 'Showing ' + (pageRanges[currentPage] || '1–6') + ' of 20 questions';
+        }
+        if (prevBtn) prevBtn.disabled = currentPage === 1;
+        if (nextBtn) nextBtn.disabled = currentPage === totalPages;
+        pageBtns.forEach(function (btn) {
+          var p = parseInt(btn.getAttribute('data-page'), 10);
+          if (p === currentPage) {
+            btn.setAttribute('aria-current', 'page');
+            btn.className = 'page-num-btn inline-flex items-center justify-center w-8 h-8 rounded-md bg-academic-navy text-on-academic-navy font-chip text-chip tabular-nums transition-colors';
+          } else {
+            btn.removeAttribute('aria-current');
+            btn.className = 'page-num-btn inline-flex items-center justify-center w-8 h-8 rounded-md border border-slate-border bg-surface text-slate-700 hover:bg-slate-canvas font-chip text-chip tabular-nums transition-colors';
+          }
+        });
+      }
+
+      pageBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setPage(parseInt(btn.getAttribute('data-page'), 10));
+        });
+      });
+      if (prevBtn) prevBtn.addEventListener('click', function () { setPage(currentPage - 1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { setPage(currentPage + 1); });
+    })();
+  </script>
+
+
+</body></html>

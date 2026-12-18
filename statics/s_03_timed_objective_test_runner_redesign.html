@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S-03: Timed Objective Test Runner (Redesign) — Examination Management System</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4176e6',
+        'on-primary': '#0F0F0F',
+        'primary-tint': '#c0d0ee',
+        'headline-navy': '#152443',
+        'harness-glow': '#254163',
+        'canvas': '#f9f8f8',
+        'surface': '#ffffff',
+        'on-surface': '#1e232c',
+        'sky-haze': '#becfea',
+        'glass': '#ebf2f9',
+        'pill-fill': '#e9eef7',
+        'button-dark': '#17181c',
+        'on-button-dark': '#ffffff',
+        'harness-canvas': '#0a0a0a',
+        'harness-card': '#0f0f0f',
+        'code-surface': '#1d1d1d',
+        'harness-pill': '#1e293a',
+        'ink': '#1e232c',
+        'ink-strong': '#121c31',
+        'ink-muted': '#575757',
+        'ink-soft': '#81858c',
+        'on-dark-muted': '#858585',
+        'hairline': '#eae9e9',
+        'pill-border': '#c3ccd9',
+        'chip-border': '#bac5d6',
+        'academic-navy': '#1E3A8A',
+        'on-academic-navy': '#FFFFFF',
+        'slate-canvas': '#F8FAFC',
+        'slate-border': '#E2E8F0',
+        'slate-900': '#0F172A',
+        'on-slate-900': '#FFFFFF',
+        'slate-600': '#475569',
+        'slate-500': '#64748B',
+        'status-success': '#15803D',
+        'status-success-bg': '#F0FDF4',
+        'status-success-border': '#BBF7D0',
+        'status-error': '#B91C1C',
+        'status-error-bg': '#FEF2F2',
+        'status-error-border': '#FECACA',
+        'status-warning': '#B45309',
+        'status-warning-bg': '#FFFBEB',
+        'status-warning-border': '#FDE68A',
+        'status-warning-dot': '#D97706',
+        'navy-tint': '#EFF6FF',
+        'slate-soft': '#F1F5F9',
+        'slate-border-strong': '#CBD5E1',
+        'focus-ring': '#1E3A8A',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'chip': '18px',
+        'xl': '24px',
+        'pill': '100px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'form-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'card-pad': '36px',
+        'xxl': '48px',
+        'section': '80px',
+        'section-lg': '160px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'heading': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'subtitle': ['"DM Sans"', 'sans-serif'],
+        'question': ['"Inter"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'prompt': ['"DM Sans"', 'sans-serif'],
+        'announcement': ['"DM Sans"', 'sans-serif'],
+        'button': ['"DM Sans"', 'sans-serif'],
+        'nav': ['"DM Sans"', 'sans-serif'],
+        'caption': ['"DM Sans"', 'sans-serif'],
+        'small': ['"DM Sans"', 'sans-serif'],
+        'chip': ['"DM Sans"', 'sans-serif'],
+        'micro': ['"DM Sans"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+        'download': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['50px', { lineHeight: '77.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-harness': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '400' }],
+        'display-harness-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'heading-harness': ['36px', { lineHeight: '54px', letterSpacing: '-0.72px', fontWeight: '400' }],
+        'heading-harness-mobile': ['26px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'heading-research': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'heading-research-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'heading-news': ['30px', { lineHeight: '45px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'download-title': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'subtitle': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'portal-title': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'card-title': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title': ['18px', { lineHeight: '27px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'question-stem': ['17px', { lineHeight: '27.2px', letterSpacing: '0px', fontWeight: '400' }],
+        'body': ['16px', { lineHeight: '25.6px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'prompt': ['16px', { lineHeight: '22.4px', letterSpacing: '0px', fontWeight: '400' }],
+        'announcement': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'button': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'nav-link': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-strong': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'small': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'chip': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '500' }],
+        'micro': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'code': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-body': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-button': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;family=Montserrat:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-slate-canvas text-ink font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Sticky Top Examination Header (64px height, Clean Focus Shell) -->
+    <header class="sticky top-0 z-30 min-h-[64px] bg-surface border-b border-slate-border/60 px-md lg:px-xl py-sm flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center">
+        <h1 data-design-text-token="body-strong" class="font-body text-body-strong text-slate-900">Physics (PHY) </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-lg">
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="timer" class="inline-flex items-center px-md py-xs rounded-pill bg-navy-tint text-academic-navy tabular-nums">
+          <span data-design-text-token="caption-strong" class="font-caption text-caption-strong">24:18 remaining</span>
+        </span>
+
+        
+
+        <div class="flex items-center gap-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBvUau8CC3DyxuePQv89KQx0XR2VgPlQPGoyL7oBrcjX1xiYGfRvAe1eKzfJNwfn-1T8fsYkiQ2V-iKsd7rzn7gKNdeVRUfKrLUl1L5SV8NF3pH4U_eDZ2jIG81_O9ITpLqqU136FMEyDRZL_EqV6pByh8ipQnL_s0fzhPs-O9E6azICcF-LAe9noWy0uKGi8cKq00wp0Fm8runwrRLdTbIHkASlwc7UUgAVHWahEYpqhaqoEm9mjzOX0qsMRKP" alt="Tunde Adeyemi" class="w-8 h-8 rounded-full object-cover border border-slate-border shrink-0">
+          <div class="flex flex-col leading-tight">
+            <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Tunde Adeyemi</span>
+            <span data-design-text-token="small" class="font-small text-small text-slate-500 tabular-nums">STU-2026-042</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Split Main Examination Workspace -->
+    <main class="flex-1 w-full max-w-[1240px] mx-auto p-md lg:p-xl grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+
+      <!-- LEFT COLUMN: Airy Borderless Question Canvas (8 of 12 cols) -->
+      <section aria-label="Active Question" class="lg:col-span-8 bg-surface rounded-md p-lg lg:p-xl shadow-sm flex flex-col gap-lg">
+
+        <!-- Question Meta Row -->
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-600 tabular-nums">Question 7 of 20</span>
+          <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas text-slate-600 tabular-nums">
+            <span data-design-text-token="micro" class="font-micro text-micro">5 Marks</span>
+          </span>
+        </div>
+
+        <!-- Question Stem & Unboxed Circuit Diagram -->
+        <div class="flex flex-col gap-md">
+          <p data-design-text-token="question-stem" class="font-download text-question-stem text-slate-900 text-pretty">
+            A 12.0 V DC source with negligible internal resistance is connected across a series-parallel resistor network as shown below. Calculate the total equivalent resistance between terminals X and Y, and determine the current flowing through the 6.0 Ω resistor.
+          </p>
+
+          <figure class="w-full bg-slate-canvas rounded-md p-lg flex flex-col items-center gap-xs">
+            <svg width="360" height="130" viewBox="0 0 360 130" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Series-parallel resistor circuit diagram between terminals X and Y">
+              <circle cx="24" cy="65" r="4" fill="#1E3A8A"></circle>
+              <text x="18" y="52" fill="#0F172A" font-family="Inter, sans-serif" font-size="12" font-weight="600">X</text>
+              <line x1="28" y1="65" x2="72" y2="65" stroke="#0F172A" stroke-width="1.75"></line>
+              <rect x="72" y="51" width="68" height="28" rx="4" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.75"></rect>
+              <text x="88" y="69" fill="#0F172A" font-family="Inter, sans-serif" font-size="12" font-weight="500">4.0 Ω</text>
+              <line x1="140" y1="65" x2="180" y2="65" stroke="#0F172A" stroke-width="1.75"></line>
+              <line x1="180" y1="30" x2="180" y2="100" stroke="#0F172A" stroke-width="1.75"></line>
+              <line x1="180" y1="30" x2="208" y2="30" stroke="#0F172A" stroke-width="1.75"></line>
+              <rect x="208" y="16" width="68" height="28" rx="4" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.75"></rect>
+              <text x="224" y="34" fill="#0F172A" font-family="Inter, sans-serif" font-size="12" font-weight="500">6.0 Ω</text>
+              <line x1="276" y1="30" x2="304" y2="30" stroke="#0F172A" stroke-width="1.75"></line>
+              <line x1="180" y1="100" x2="208" y2="100" stroke="#0F172A" stroke-width="1.75"></line>
+              <rect x="208" y="86" width="68" height="28" rx="4" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.75"></rect>
+              <text x="221" y="104" fill="#0F172A" font-family="Inter, sans-serif" font-size="12" font-weight="500">12.0 Ω</text>
+              <line x1="276" y1="100" x2="304" y2="100" stroke="#0F172A" stroke-width="1.75"></line>
+              <line x1="304" y1="30" x2="304" y2="100" stroke="#0F172A" stroke-width="1.75"></line>
+              <line x1="304" y1="65" x2="336" y2="65" stroke="#0F172A" stroke-width="1.75"></line>
+              <circle cx="340" cy="65" r="4" fill="#1E3A8A"></circle>
+              <text x="334" y="52" fill="#0F172A" font-family="Inter, sans-serif" font-size="12" font-weight="600">Y</text>
+            </svg>
+            <figcaption data-design-text-token="micro" class="font-micro text-micro text-slate-600">Figure 7.1 — Series-parallel DC network (not drawn to scale)</figcaption>
+          </figure>
+        </div>
+
+        <!-- Answer Options Stack (Hairline-divided clean rows inspired by reference) -->
+        <div role="radiogroup" aria-label="Answer Options" class="divide-y divide-slate-border/60 border-t border-b border-slate-border/60">
+          <!-- Option A -->
+          <button type="button" role="radio" aria-checked="false" data-option="A" class="option-card w-full flex items-center justify-between gap-md py-md px-sm hover:bg-slate-canvas/60 text-left transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-md">
+              <span class="option-badge w-7 h-7 rounded-md bg-slate-canvas text-slate-700 inline-flex items-center justify-center shrink-0 font-caption text-caption-strong">A</span>
+              <span data-design-text-token="nav-link" class="font-nav text-nav-link text-slate-900 tabular-nums">6.0 Ω and 2.00 A</span>
+            </span>
+            <span class="option-check w-8 h-8 rounded-md bg-slate-canvas text-transparent inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+            </span>
+          </button>
+
+          <!-- Option B (Selected State) -->
+          <button type="button" role="radio" aria-checked="true" data-option="B" class="option-card w-full flex items-center justify-between gap-md py-md px-sm bg-navy-tint/40 text-left transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-md">
+              <span class="option-badge w-7 h-7 rounded-md bg-academic-navy text-on-academic-navy inline-flex items-center justify-center shrink-0 font-caption text-caption-strong">B</span>
+              <span data-design-text-token="nav-link" class="font-nav text-nav-link text-slate-900 tabular-nums">8.0 Ω and 1.00 A</span>
+            </span>
+            <span class="option-check w-8 h-8 rounded-md bg-academic-navy text-on-academic-navy inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+            </span>
+          </button>
+
+          <!-- Option C -->
+          <button type="button" role="radio" aria-checked="false" data-option="C" class="option-card w-full flex items-center justify-between gap-md py-md px-sm hover:bg-slate-canvas/60 text-left transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-md">
+              <span class="option-badge w-7 h-7 rounded-md bg-slate-canvas text-slate-700 inline-flex items-center justify-center shrink-0 font-caption text-caption-strong">C</span>
+              <span data-design-text-token="nav-link" class="font-nav text-nav-link text-slate-900 tabular-nums">10.0 Ω and 1.20 A</span>
+            </span>
+            <span class="option-check w-8 h-8 rounded-md bg-slate-canvas text-transparent inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+            </span>
+          </button>
+
+          <!-- Option D -->
+          <button type="button" role="radio" aria-checked="false" data-option="D" class="option-card w-full flex items-center justify-between gap-md py-md px-sm hover:bg-slate-canvas/60 text-left transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-md">
+              <span class="option-badge w-7 h-7 rounded-md bg-slate-canvas text-slate-700 inline-flex items-center justify-center shrink-0 font-caption text-caption-strong">D</span>
+              <span data-design-text-token="nav-link" class="font-nav text-nav-link text-slate-900 tabular-nums">22.0 Ω and 0.55 A</span>
+            </span>
+            <span class="option-check w-8 h-8 rounded-md bg-slate-canvas text-transparent inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Bottom Question Pagination Bar -->
+        <footer class="pt-xs flex flex-wrap items-center justify-between gap-sm">
+          <div class="flex items-center gap-xs">
+            <button type="button" class="inline-flex items-center justify-center h-10 px-lg rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-navy transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="button" class="font-button text-button">Previous</span>
+            </button>
+            <button id="clear-selection-btn" type="button" class="inline-flex items-center justify-center h-10 px-md rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-navy transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="chip" class="font-chip text-chip">Clear</span>
+            </button>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center h-10 px-lg rounded-md bg-academic-navy text-on-academic-navy hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-navy focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="button" class="font-button text-button">Next Question</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- RIGHT COLUMN: Airy Question Navigator Rail (4 of 12 cols) -->
+      <aside aria-label="Question Navigator" class="lg:col-span-4 lg:sticky lg:top-[88px] bg-surface rounded-md p-lg shadow-sm flex flex-col gap-lg">
+        <div class="flex flex-col gap-xxs">
+          <h2 data-design-text-token="body-strong" class="font-body text-body-strong text-slate-900">Question Navigator</h2>
+          <p data-design-text-token="small" class="font-small text-small text-slate-600 tabular-nums">14 of 20 Answered</p>
+        </div>
+
+        <!-- Numbered Question Grid (5 columns x 4 rows = 20 cells) -->
+        <div class="grid grid-cols-5 gap-xs justify-items-center">
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">1</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">2</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">3</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">4</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">5</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">6</button>
+          <button type="button" aria-current="step" class="w-10 h-10 rounded-md bg-navy-tint border-2 border-academic-navy text-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">7</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">8</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">9</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">10</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">11</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">12</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">13</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-slate-canvas text-slate-700 hover:bg-slate-soft font-caption text-caption-strong tabular-nums inline-flex items-center justify-center transition-colors duration-state-change ease-state-change">14</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-slate-canvas text-slate-700 hover:bg-slate-soft font-caption text-caption-strong tabular-nums inline-flex items-center justify-center transition-colors duration-state-change ease-state-change">15</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">16</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums inline-flex items-center justify-center">17</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-slate-canvas text-slate-700 hover:bg-slate-soft font-caption text-caption-strong tabular-nums inline-flex items-center justify-center transition-colors duration-state-change ease-state-change">18</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-slate-canvas text-slate-700 hover:bg-slate-soft font-caption text-caption-strong tabular-nums inline-flex items-center justify-center transition-colors duration-state-change ease-state-change">19</button>
+          <button type="button" class="w-10 h-10 rounded-md bg-slate-canvas text-slate-700 hover:bg-slate-soft font-caption text-caption-strong tabular-nums inline-flex items-center justify-center transition-colors duration-state-change ease-state-change">20</button>
+        </div>
+
+        <!-- Rail Footer Action -->
+        <div class="pt-xs">
+          <button id="rail-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center h-10 px-lg rounded-md bg-academic-navy text-on-academic-navy hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-navy focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="button" class="font-button text-button">Review &amp; Submit Test</span>
+          </button>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- Interactive Final Submission Confirmation Modal (hidden by default) -->
+  <div id="submit-modal" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-md">
+    <div class="w-full max-w-[460px] bg-surface rounded-md shadow-2xl p-xl flex flex-col gap-lg">
+      <header class="flex items-start justify-between gap-md">
+        <div class="flex flex-col gap-xxs">
+          <h2 id="submit-modal-title" data-design-text-token="portal-title" class="font-download text-portal-title text-slate-900">Confirm Test Submission</h2>
+          <p data-design-text-token="small" class="font-small text-small text-slate-600">Review your question summary before locking your attempt.</p>
+        </div>
+        <button id="close-submit-modal" type="button" aria-label="Close modal" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-600 text-surface hover:bg-slate-900 shrink-0 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <dl class="bg-slate-canvas rounded-md p-md flex flex-col gap-xs tabular-nums">
+        <div class="flex items-center justify-between">
+          <dt data-design-text-token="small" class="font-small text-small text-slate-600">Answered</dt>
+          <dd data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">19 / 20</dd>
+        </div>
+        <div class="flex items-center justify-between">
+          <dt data-design-text-token="small" class="font-small text-small text-slate-600">Unanswered</dt>
+          <dd data-design-text-token="caption-strong" class="font-caption text-caption-strong text-status-error">1 (Question 18)</dd>
+        </div>
+        <div class="flex items-center justify-between">
+          <dt data-design-text-token="small" class="font-small text-small text-slate-600">Flagged for Review</dt>
+          <dd data-design-text-token="caption-strong" class="font-caption text-caption-strong text-status-warning">2 (Questions 4, 11)</dd>
+        </div>
+      </dl>
+
+      <div class="border-l-2 border-status-warning pl-md py-xs flex items-start gap-sm text-slate-700">
+        <p data-design-text-token="small" class="font-small text-small text-pretty">Once submitted, your answers are permanently locked and cannot be reopened. Unanswered questions receive 0 marks.</p>
+      </div>
+
+      <footer class="flex flex-wrap items-center justify-end gap-sm pt-xs">
+        <button id="return-questions-btn" type="button" class="inline-flex items-center justify-center h-10 px-lg rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="button" class="font-button text-button">Return to Questions</span>
+        </button>
+        <button type="button" class="inline-flex items-center justify-center h-10 px-lg rounded-md bg-academic-navy text-on-academic-navy hover:bg-slate-900 transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="button" class="font-button text-button">Confirm Final Submission</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    var optionCards = document.querySelectorAll('.option-card');
+    function selectOption(card) {
+      optionCards.forEach(function (c) {
+        c.setAttribute('aria-checked', 'false');
+        c.className = 'option-card w-full flex items-center justify-between gap-md py-md px-sm hover:bg-slate-canvas/60 text-left transition-colors duration-state-change ease-state-change';
+        var badge = c.querySelector('.option-badge');
+        var check = c.querySelector('.option-check');
+        if (badge) badge.className = 'option-badge w-7 h-7 rounded-md bg-slate-canvas text-slate-700 inline-flex items-center justify-center shrink-0 font-caption text-caption-strong';
+        if (check) check.className = 'option-check w-8 h-8 rounded-md bg-slate-canvas text-transparent inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change';
+      });
+      if (card) {
+        card.setAttribute('aria-checked', 'true');
+        card.className = 'option-card w-full flex items-center justify-between gap-md py-md px-sm bg-navy-tint/40 text-left transition-colors duration-state-change ease-state-change';
+        var badge = card.querySelector('.option-badge');
+        var check = card.querySelector('.option-check');
+        if (badge) badge.className = 'option-badge w-7 h-7 rounded-md bg-academic-navy text-on-academic-navy inline-flex items-center justify-center shrink-0 font-caption text-caption-strong';
+        if (check) check.className = 'option-check w-8 h-8 rounded-md bg-academic-navy text-on-academic-navy inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change';
+      }
+    }
+    optionCards.forEach(function (card) {
+      card.addEventListener('click', function () { selectOption(card); });
+    });
+    var clearBtn = document.getElementById('clear-selection-btn');
+    if (clearBtn) clearBtn.addEventListener('click', function () { selectOption(null); });
+
+    var submitModal = document.getElementById('submit-modal');
+    var railSubmitBtn = document.getElementById('rail-submit-btn');
+    var returnBtn = document.getElementById('return-questions-btn');
+    var closeBtn = document.getElementById('close-submit-modal');
+    if (railSubmitBtn && submitModal) {
+      railSubmitBtn.addEventListener('click', function () { submitModal.classList.remove('hidden'); });
+    }
+    if (returnBtn && submitModal) {
+      returnBtn.addEventListener('click', function () { submitModal.classList.add('hidden'); });
+    }
+    if (closeBtn && submitModal) {
+      closeBtn.addEventListener('click', function () { submitModal.classList.add('hidden'); });
+    }
+  </script>
+
+
+</body></html>

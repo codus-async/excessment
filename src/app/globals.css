@@ -1,0 +1,409 @@
+@import "tailwindcss";
+
+/* -------------------------------------------------------------------------
+ * Examination Management System — design tokens
+ * Source: doc/examination_management_system_design_system.md
+ *
+ * Everything in @theme is a token: it is emitted as a CSS custom property and
+ * exposed as Tailwind utilities (bg-primary, text-display, rounded-pill, ...).
+ * Component/pattern styles deliberately live outside this file.
+ *
+ * Usage examples:
+ *   font-display text-display text-ink        display line on canvas
+ *   font-display text-display max-xs:text-display-mobile
+ *   bg-canvas border-hairline rounded-pill p-lg
+ *   max-w-ds shadow-elevation-1
+ *
+ * `text-*` typography utilities already include line-height, weight and
+ * tracking, so `font-display text-display` is all a display line needs.
+ * ---------------------------------------------------------------------- */
+
+@theme {
+  /* ---------------------------------------------------------------------
+   * Colour
+   * Note: the source YAML lists `on-primary: #0F0F0F`, but the specification
+   * describes it as #ffffff (send arrow, dark-button labels, Harness
+   * headlines). White is the only value that works on the cobalt fill, so it
+   * is used here.
+   * ------------------------------------------------------------------ */
+  --color-primary: #4176e6;
+  --color-on-primary: #ffffff;
+  --color-primary-tint: #c0d0ee;
+  --color-headline-navy: #152443;
+  --color-harness-glow: #254163;
+
+  --color-canvas: #f9f8f8;
+  --color-surface: #ffffff;
+  --color-on-surface: #1e232c;
+  --color-sky-haze: #becfea;
+  --color-glass: #ebf2f9;
+  --color-pill-fill: #e9eef7;
+  --color-button-dark: #17181c;
+  --color-on-button-dark: #ffffff;
+  --color-harness-canvas: #0a0a0a;
+  --color-harness-card: #0f0f0f;
+  --color-code-surface: #1d1d1d;
+  --color-harness-pill: #1e293a;
+
+  --color-ink: #1e232c;
+  --color-ink-strong: #121c31;
+  --color-ink-muted: #575757;
+  --color-ink-soft: #81858c;
+  --color-on-dark-muted: #858585;
+
+  --color-hairline: #eae9e9;
+  --color-pill-border: #c3ccd9;
+  --color-chip-border: #bac5d6;
+
+  --color-academic-navy: #1e3a8a;
+  --color-on-academic-navy: #ffffff;
+  --color-slate-canvas: #f8fafc;
+  --color-slate-border: #e2e8f0;
+  --color-slate-900: #0f172a;
+  --color-on-slate-900: #ffffff;
+  --color-slate-600: #475569;
+  --color-slate-500: #64748b;
+  --color-navy-tint: #eff6ff;
+  --color-slate-soft: #f1f5f9;
+  --color-slate-border-strong: #cbd5e1;
+  --color-focus-ring: #1e3a8a;
+
+  --color-status-success: #15803d;
+  --color-status-success-bg: #f0fdf4;
+  --color-status-success-border: #bbf7d0;
+  --color-status-error: #b91c1c;
+  --color-status-error-bg: #fef2f2;
+  --color-status-error-border: #fecaca;
+  --color-status-warning: #b45309;
+  --color-status-warning-bg: #fffbeb;
+  --color-status-warning-border: #fde68a;
+  --color-status-warning-dot: #d97706;
+
+  /* ---------------------------------------------------------------------
+   * Typography
+   * Font faces are self-hosted through next/font and exposed as
+   * `--font-*-face` on <html> (see src/app/layout.tsx).
+   * ------------------------------------------------------------------ */
+  --font-sans:
+    var(--font-dm-sans-face), "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-montserrat-face), "Montserrat", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-ui:
+    var(--font-inter-face), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono-face), "JetBrains Mono", ui-monospace,
+    SFMono-Regular, Menlo, monospace;
+
+  --text-display: 50px;
+  --text-display--line-height: 77.5px;
+  --text-display--font-weight: 400;
+  --text-display--letter-spacing: 0px;
+
+  --text-display-mobile: 32px;
+  --text-display-mobile--line-height: 44px;
+  --text-display-mobile--font-weight: 400;
+  --text-display-mobile--letter-spacing: 0px;
+
+  --text-display-harness: 40px;
+  --text-display-harness--line-height: 60px;
+  --text-display-harness--font-weight: 400;
+  --text-display-harness--letter-spacing: -0.8px;
+
+  --text-display-harness-mobile: 28px;
+  --text-display-harness-mobile--line-height: 38px;
+  --text-display-harness-mobile--font-weight: 400;
+  --text-display-harness-mobile--letter-spacing: -0.4px;
+
+  --text-heading-harness: 36px;
+  --text-heading-harness--line-height: 54px;
+  --text-heading-harness--font-weight: 400;
+  --text-heading-harness--letter-spacing: -0.72px;
+
+  --text-heading-harness-mobile: 26px;
+  --text-heading-harness-mobile--line-height: 36px;
+  --text-heading-harness-mobile--font-weight: 400;
+  --text-heading-harness-mobile--letter-spacing: -0.3px;
+
+  --text-heading-research: 40px;
+  --text-heading-research--line-height: 60px;
+  --text-heading-research--font-weight: 500;
+  --text-heading-research--letter-spacing: -0.8px;
+
+  --text-heading-research-mobile: 28px;
+  --text-heading-research-mobile--line-height: 38px;
+  --text-heading-research-mobile--font-weight: 500;
+  --text-heading-research-mobile--letter-spacing: -0.4px;
+
+  --text-heading-news: 30px;
+  --text-heading-news--line-height: 45px;
+  --text-heading-news--font-weight: 500;
+  --text-heading-news--letter-spacing: -0.6px;
+
+  --text-download-title: 22px;
+  --text-download-title--line-height: 32px;
+  --text-download-title--font-weight: 400;
+  --text-download-title--letter-spacing: 0px;
+
+  --text-subtitle: 20px;
+  --text-subtitle--line-height: 30px;
+  --text-subtitle--font-weight: 500;
+  --text-subtitle--letter-spacing: -0.2px;
+
+  --text-portal-title: 20px;
+  --text-portal-title--line-height: 28px;
+  --text-portal-title--font-weight: 600;
+  --text-portal-title--letter-spacing: -0.2px;
+
+  --text-card-title: 20px;
+  --text-card-title--line-height: 30px;
+  --text-card-title--font-weight: 400;
+  --text-card-title--letter-spacing: -0.2px;
+
+  --text-title: 18px;
+  --text-title--line-height: 27px;
+  --text-title--font-weight: 500;
+  --text-title--letter-spacing: -0.18px;
+
+  --text-question-stem: 17px;
+  --text-question-stem--line-height: 27.2px;
+  --text-question-stem--font-weight: 400;
+  --text-question-stem--letter-spacing: 0px;
+
+  --text-body: 16px;
+  --text-body--line-height: 25.6px;
+  --text-body--font-weight: 400;
+  --text-body--letter-spacing: 0px;
+
+  --text-body-strong: 16px;
+  --text-body-strong--line-height: 24px;
+  --text-body-strong--font-weight: 500;
+  --text-body-strong--letter-spacing: 0px;
+
+  --text-prompt: 16px;
+  --text-prompt--line-height: 22.4px;
+  --text-prompt--font-weight: 400;
+  --text-prompt--letter-spacing: 0px;
+
+  --text-announcement: 15px;
+  --text-announcement--line-height: 24px;
+  --text-announcement--font-weight: 400;
+  --text-announcement--letter-spacing: 0px;
+
+  --text-button: 15px;
+  --text-button--line-height: 18px;
+  --text-button--font-weight: 500;
+  --text-button--letter-spacing: 0px;
+
+  --text-nav-link: 15px;
+  --text-nav-link--line-height: 18px;
+  --text-nav-link--font-weight: 400;
+  --text-nav-link--letter-spacing: 0px;
+
+  --text-caption: 14px;
+  --text-caption--line-height: 21px;
+  --text-caption--font-weight: 400;
+  --text-caption--letter-spacing: 0px;
+
+  --text-caption-strong: 14px;
+  --text-caption-strong--line-height: 21px;
+  --text-caption-strong--font-weight: 500;
+  --text-caption-strong--letter-spacing: 0px;
+
+  --text-small: 13px;
+  --text-small--line-height: 19.5px;
+  --text-small--font-weight: 400;
+  --text-small--letter-spacing: 0px;
+
+  --text-chip: 13px;
+  --text-chip--line-height: 19.5px;
+  --text-chip--font-weight: 500;
+  --text-chip--letter-spacing: 0px;
+
+  --text-micro: 12px;
+  --text-micro--line-height: 18px;
+  --text-micro--font-weight: 500;
+  --text-micro--letter-spacing: 0px;
+
+  --text-code: 14px;
+  --text-code--line-height: 21px;
+  --text-code--font-weight: 400;
+  --text-code--letter-spacing: 0px;
+
+  --text-download-body: 14px;
+  --text-download-body--line-height: 24px;
+  --text-download-body--font-weight: 400;
+  --text-download-body--letter-spacing: 0px;
+
+  --text-download-button: 14px;
+  --text-download-button--line-height: 21px;
+  --text-download-button--font-weight: 500;
+  --text-download-button--letter-spacing: 0px;
+
+  /* ---------------------------------------------------------------------
+   * Spacing — 8px base with 4px and 12px steps
+   * ------------------------------------------------------------------ */
+  --spacing-xxs: 4px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-form-gap: 20px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-card-pad: 36px;
+  --spacing-xxl: 48px;
+  --spacing-section: 80px;
+  --spacing-section-lg: 160px;
+
+  /* ---------------------------------------------------------------------
+   * Radius
+   * ------------------------------------------------------------------ */
+  --radius: 8px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-chip: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 100px;
+  --radius-full: 9999px;
+
+  /* ---------------------------------------------------------------------
+   * Elevation
+   * Level 2 is a translucent fill + backdrop blur, so it is a pattern
+   * utility rather than a shadow token.
+   * ------------------------------------------------------------------ */
+  --shadow-elevation-1: 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-elevation-3: 0 4px 12px rgb(0 0 0 / 0.08);
+  --shadow-elevation-4:
+    0 0 0 1px rgb(255 255 255 / 0.12), 0 24px 72px rgb(0 0 0 / 0.2);
+
+  /* Elevation level 2 is a translucent fill plus this backdrop blur. */
+  --blur-glass: 12px;
+
+  /* ---------------------------------------------------------------------
+   * Layout — 1136px content container, 880px prompt card
+   * ------------------------------------------------------------------ */
+  --container-ds: 1136px;
+  --container-prompt: 880px;
+
+  /* Named spacing tokens share suffixes with Tailwind's container scale.
+   * Pin the standard max-width utilities to their container values so
+   * `max-w-md` stays 28rem instead of resolving to `--spacing-md` (16px). */
+  --max-width-xs: 20rem;
+  --max-width-sm: 24rem;
+  --max-width-md: 28rem;
+  --max-width-lg: 32rem;
+  --max-width-xl: 36rem;
+
+  /* ---------------------------------------------------------------------
+   * Responsive — mobile-first; e.g. `md:` applies at >= 1024px
+   * ------------------------------------------------------------------ */
+  --breakpoint-xxs: 28rem;
+  --breakpoint-xs: 40rem;
+  --breakpoint-sm: 48rem;
+  --breakpoint-md: 64rem;
+  --breakpoint-lg: 80rem;
+  --breakpoint-xl: 96rem;
+  --breakpoint-2xl: initial;
+
+  /* ---------------------------------------------------------------------
+   * Motion
+   * ------------------------------------------------------------------ */
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: ease-out;
+
+  --ease-state: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --animate-surface-enter: surface-enter 200ms cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-surface-exit: surface-exit 150ms cubic-bezier(0.3, 0, 1, 1) both;
+  --animate-logo-breathe: logoBreathe 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+
+  @keyframes surface-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes surface-exit {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes logoBreathe {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 0.85;
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Base
+ * ---------------------------------------------------------------------- */
+
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-hairline);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: var(--text-body--font-weight);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-tint);
+    color: var(--color-headline-navy);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+button {
+  cursor: pointer;
+}

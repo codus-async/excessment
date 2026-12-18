@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S-01: Login &amp; Role Access Gate (Loading) — Examination Management System</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4176e6',
+        'on-primary': '#0F0F0F',
+        'primary-tint': '#c0d0ee',
+        'headline-navy': '#152443',
+        'harness-glow': '#254163',
+        'canvas': '#f9f8f8',
+        'surface': '#ffffff',
+        'on-surface': '#1e232c',
+        'sky-haze': '#becfea',
+        'glass': '#ebf2f9',
+        'pill-fill': '#e9eef7',
+        'button-dark': '#17181c',
+        'on-button-dark': '#ffffff',
+        'harness-canvas': '#0a0a0a',
+        'harness-card': '#0f0f0f',
+        'code-surface': '#1d1d1d',
+        'harness-pill': '#1e293a',
+        'ink': '#1e232c',
+        'ink-strong': '#121c31',
+        'ink-muted': '#575757',
+        'ink-soft': '#81858c',
+        'on-dark-muted': '#858585',
+        'hairline': '#eae9e9',
+        'pill-border': '#c3ccd9',
+        'chip-border': '#bac5d6',
+        'academic-navy': '#1E3A8A',
+        'on-academic-navy': '#FFFFFF',
+        'slate-canvas': '#F8FAFC',
+        'slate-border': '#E2E8F0',
+        'slate-900': '#0F172A',
+        'on-slate-900': '#FFFFFF',
+        'slate-600': '#475569',
+        'slate-500': '#64748B',
+        'status-success': '#15803D',
+        'status-success-bg': '#F0FDF4',
+        'status-success-border': '#BBF7D0',
+        'status-error': '#B91C1C',
+        'status-error-bg': '#FEF2F2',
+        'status-error-border': '#FECACA',
+        'status-warning': '#B45309',
+        'status-warning-bg': '#FFFBEB',
+        'status-warning-border': '#FDE68A',
+        'status-warning-dot': '#D97706',
+        'navy-tint': '#EFF6FF',
+        'slate-soft': '#F1F5F9',
+        'slate-border-strong': '#CBD5E1',
+        'focus-ring': '#1E3A8A',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'chip': '18px',
+        'xl': '24px',
+        'pill': '100px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'form-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'card-pad': '36px',
+        'xxl': '48px',
+        'section': '80px',
+        'section-lg': '160px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'heading': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'subtitle': ['"DM Sans"', 'sans-serif'],
+        'question': ['"Inter"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'prompt': ['"DM Sans"', 'sans-serif'],
+        'announcement': ['"DM Sans"', 'sans-serif'],
+        'button': ['"DM Sans"', 'sans-serif'],
+        'nav': ['"DM Sans"', 'sans-serif'],
+        'caption': ['"DM Sans"', 'sans-serif'],
+        'small': ['"DM Sans"', 'sans-serif'],
+        'chip': ['"DM Sans"', 'sans-serif'],
+        'micro': ['"DM Sans"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+        'download': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['50px', { lineHeight: '77.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-harness': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '400' }],
+        'display-harness-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'heading-harness': ['36px', { lineHeight: '54px', letterSpacing: '-0.72px', fontWeight: '400' }],
+        'heading-harness-mobile': ['26px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'heading-research': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'heading-research-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'heading-news': ['30px', { lineHeight: '45px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'download-title': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'subtitle': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'portal-title': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'card-title': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title': ['18px', { lineHeight: '27px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'question-stem': ['17px', { lineHeight: '27.2px', letterSpacing: '0px', fontWeight: '400' }],
+        'body': ['16px', { lineHeight: '25.6px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'prompt': ['16px', { lineHeight: '22.4px', letterSpacing: '0px', fontWeight: '400' }],
+        'announcement': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'button': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'nav-link': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-strong': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'small': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'chip': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '500' }],
+        'micro': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'code': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-body': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-button': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;family=Montserrat:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-slate-canvas text-ink font-body antialiased">
+  <main class="min-h-[1024px] w-full flex flex-col items-center justify-center px-md py-xl xl:px-xl gap-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Loading State -->
+    <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full max-w-[440px] bg-surface rounded-md p-xl xl:p-card-pad shadow-xl flex flex-col gap-xl">
+      <!-- 1. Brand & Left-Aligned Header -->
+      <header class="flex flex-col gap-md">
+        <div class="flex items-center gap-sm">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-hidden="true">
+            <path d="M16 2L28 8.5V23.5L16 30L4 23.5V8.5L16 2Z" fill="#1E3A8A"></path>
+            <path d="M16 5.5L24.8 10.3V21.7L16 26.5L7.2 21.7V10.3L16 5.5Z" stroke="#4176E6" stroke-width="1.25"></path>
+            <path d="M19.5 12.2C18.5 11.4 17.3 11 16 11C13.2 11 11 13.2 11 16C11 18.8 13.2 21 16 21C17.4 21 18.7 20.4 19.6 19.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+            <path d="M15.2 16L17.4 18.2L22.2 13" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="body-strong" class="font-body text-body-strong text-slate-900 tracking-tight">Cyphersment</span>
+        </div>
+
+        <div class="flex flex-col gap-xxs">
+          <h1 data-design-text-token="portal-title" class="font-download text-portal-title text-slate-900 text-balance">Sign in to your account</h1>
+          <p data-design-text-token="small" class="font-small text-small text-slate-500 text-pretty">Access your assessments, scores, and academic records.</p>
+        </div>
+      </header>
+
+      <!-- 2. Authentication Form (Inputs disabled at 60% opacity) -->
+      <form class="flex flex-col gap-lg" onsubmit="event.preventDefault();">
+        <label data-component-id="input-field-disabled" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+          <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Institutional ID or Email</span>
+          <input type="text" value="STU-2026-042" disabled class="h-[44px] w-full px-md rounded-md border border-slate-border bg-slate-canvas font-caption text-caption text-slate-900 tabular-nums opacity-60 cursor-not-allowed">
+        </label>
+
+        <div data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between gap-xs">
+            <label for="password-loading" data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Password</label>
+            <span data-design-text-token="chip" class="font-chip text-chip text-academic-navy">Forgot password?</span>
+          </div>
+          <div class="relative flex items-center opacity-60">
+            <input id="password-loading" type="password" value="••••••••••••" disabled class="h-[44px] w-full pl-md pr-xxl rounded-md border border-slate-border bg-slate-canvas font-caption text-caption text-slate-900 cursor-not-allowed">
+            <button type="button" disabled aria-label="Show password" class="absolute right-sm text-slate-500 inline-flex items-center justify-center cursor-not-allowed">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <button data-component-id="button-primary-loading" data-component-type="button" data-component-variant="primary" type="button" disabled class="w-full inline-flex items-center justify-center gap-xs h-[44px] px-lg rounded-md bg-slate-600 text-on-academic-navy cursor-not-allowed">
+          <span class="material-symbols-outlined text-[18px] animate-spin" aria-hidden="true">progress_activity</span>
+          <span data-design-text-token="button" class="font-button text-button">Verifying credentials...</span>
+        </button>
+      </form>
+    </article>
+  </main>
+
+</body></html>

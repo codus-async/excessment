@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S-08: Tutor Student Grades (Term View) — Examination Management System</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4176e6',
+        'on-primary': '#0F0F0F',
+        'primary-tint': '#c0d0ee',
+        'headline-navy': '#152443',
+        'harness-glow': '#254163',
+        'canvas': '#f9f8f8',
+        'surface': '#ffffff',
+        'on-surface': '#1e232c',
+        'sky-haze': '#becfea',
+        'glass': '#ebf2f9',
+        'pill-fill': '#e9eef7',
+        'button-dark': '#17181c',
+        'on-button-dark': '#ffffff',
+        'harness-canvas': '#0a0a0a',
+        'harness-card': '#0f0f0f',
+        'code-surface': '#1d1d1d',
+        'harness-pill': '#1e293a',
+        'ink': '#1e232c',
+        'ink-strong': '#121c31',
+        'ink-muted': '#575757',
+        'ink-soft': '#81858c',
+        'on-dark-muted': '#858585',
+        'hairline': '#eae9e9',
+        'pill-border': '#c3ccd9',
+        'chip-border': '#bac5d6',
+        'academic-navy': '#1E3A8A',
+        'on-academic-navy': '#FFFFFF',
+        'slate-canvas': '#F8FAFC',
+        'slate-border': '#E2E8F0',
+        'slate-900': '#0F172A',
+        'on-slate-900': '#FFFFFF',
+        'slate-600': '#475569',
+        'slate-500': '#64748B',
+        'status-success': '#15803D',
+        'status-success-bg': '#F0FDF4',
+        'status-success-border': '#BBF7D0',
+        'status-error': '#B91C1C',
+        'status-error-bg': '#FEF2F2',
+        'status-error-border': '#FECACA',
+        'status-warning': '#B45309',
+        'status-warning-bg': '#FFFBEB',
+        'status-warning-border': '#FDE68A',
+        'status-warning-dot': '#D97706',
+        'navy-tint': '#EFF6FF',
+        'slate-soft': '#F1F5F9',
+        'slate-border-strong': '#CBD5E1',
+        'focus-ring': '#1E3A8A',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'chip': '18px',
+        'xl': '24px',
+        'pill': '100px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'form-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'card-pad': '36px',
+        'xxl': '48px',
+        'section': '80px',
+        'section-lg': '160px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'heading': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'subtitle': ['"DM Sans"', 'sans-serif'],
+        'question': ['"Inter"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'prompt': ['"DM Sans"', 'sans-serif'],
+        'announcement': ['"DM Sans"', 'sans-serif'],
+        'button': ['"DM Sans"', 'sans-serif'],
+        'nav': ['"DM Sans"', 'sans-serif'],
+        'caption': ['"DM Sans"', 'sans-serif'],
+        'small': ['"DM Sans"', 'sans-serif'],
+        'chip': ['"DM Sans"', 'sans-serif'],
+        'micro': ['"DM Sans"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+        'download': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['50px', { lineHeight: '77.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-harness': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '400' }],
+        'display-harness-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'heading-harness': ['36px', { lineHeight: '54px', letterSpacing: '-0.72px', fontWeight: '400' }],
+        'heading-harness-mobile': ['26px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'heading-research': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'heading-research-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'heading-news': ['30px', { lineHeight: '45px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'download-title': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'subtitle': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'portal-title': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'card-title': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title': ['18px', { lineHeight: '27px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'question-stem': ['17px', { lineHeight: '27.2px', letterSpacing: '0px', fontWeight: '400' }],
+        'body': ['16px', { lineHeight: '25.6px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'prompt': ['16px', { lineHeight: '22.4px', letterSpacing: '0px', fontWeight: '400' }],
+        'announcement': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'button': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'nav-link': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-strong': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'small': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'chip': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '500' }],
+        'micro': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'code': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-body': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-button': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;family=Montserrat:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-slate-canvas text-ink font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Left Navigation Sidebar (220px fixed width, aligned with Cyphersment shell) -->
+    <aside class="w-full lg:w-[220px] shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-slate-border lg:min-h-[1024px] flex flex-col py-md lg:py-lg" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <a href="#overview" class="flex items-center gap-sm px-lg pb-lg lg:pb-xl shrink-0" aria-label="Cyphersment Home">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-hidden="true">
+          <path d="M16 2L28 8.5V23.5L16 30L4 23.5V8.5L16 2Z" fill="#1E3A8A"></path>
+          <path d="M16 5.5L24.8 10.3V21.7L16 26.5L7.2 21.7V10.3L16 5.5Z" stroke="#4176E6" stroke-width="1.25"></path>
+          <path d="M19.5 12.2C18.5 11.4 17.3 11 16 11C13.2 11 11 13.2 11 16C11 18.8 13.2 21 16 21C17.4 21 18.7 20.4 19.6 19.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M15.2 16L17.4 18.2L22.2 13" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span data-design-text-token="body-strong" class="font-question text-body-strong font-semibold text-slate-900 tracking-tight">Cyphersment</span>
+      </a>
+      <div class="px-md mb-md shrink-0">
+        <div class="flex items-center gap-sm px-sm py-xs rounded-md bg-slate-canvas border border-slate-border shadow-sm">
+          <span class="material-symbols-outlined text-[18px] text-academic-navy shrink-0" aria-hidden="true">school</span>
+          <label for="class-switcher" class="sr-only">Switch Class</label>
+          <select id="class-switcher" aria-label="Switch Class" class="w-full border-0 p-0 pr-6 bg-transparent text-slate-900 font-caption text-caption-strong focus:ring-0 cursor-pointer">
+            <option value="year-2" selected class="text-slate-900 bg-surface">Year 2</option>
+            <option value="year-1" class="text-slate-900 bg-surface">Year 1</option>
+          </select>
+        </div>
+      </div>
+
+      <nav aria-label="Primary Navigation" class="flex-1 flex flex-row lg:flex-col gap-xxs overflow-x-auto">
+        <a href="#overview" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="caption">Overview</span>
+        </a>
+        <a href="#tests" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">quiz</span>
+          <span data-design-text-token="caption">Tests</span>
+        </a>
+        <a href="#design" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">design_services</span>
+          <span data-design-text-token="caption">Design</span>
+        </a>
+        <a href="#grades" aria-current="page" class="flex items-center gap-sm px-lg py-sm bg-academic-navy text-on-academic-navy font-caption text-caption-strong transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="caption-strong">Grades</span>
+        </a>
+      </nav>
+      <div class="pt-md px-lg mt-auto shrink-0">
+        <button type="button" class="w-full flex items-center gap-sm py-sm rounded text-slate-600 hover:text-status-error font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">logout</span>
+          <span data-design-text-token="caption">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Content Shell -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- 2. Top Global Context Header Bar (64px height, aligned with Cyphersment shell) -->
+      <header class="min-h-[64px] bg-surface border-b border-slate-border/60 px-md lg:px-xl py-sm flex flex-wrap items-center justify-between gap-md">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
+          <span data-design-text-token="small" class="font-small text-small text-slate-500">Tutor</span>
+          <span class="text-slate-500" aria-hidden="true">/</span>
+          <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Grades</span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-lg">
+          <div class="relative flex items-center w-full sm:w-[220px]">
+            <span class="material-symbols-outlined text-[18px] text-slate-500 absolute left-xs pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" aria-label="Search students or subjects" placeholder="Search students or subjects..." class="h-9 w-full pl-8 pr-sm border-0 bg-transparent font-caption text-caption text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-0">
+          </div>
+
+          <div class="flex items-center gap-md">
+            <button type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            </button>
+            <div class="flex items-center gap-sm">
+              <div class="w-8 h-8 rounded-full bg-academic-navy text-on-academic-navy flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">CO</div>
+              <div class="flex flex-col leading-tight">
+                <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Mrs. Chidinma Okafor</span>
+                <span data-design-text-token="small" class="font-small text-small text-slate-500 tabular-nums">TUT-014</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3. Main Content Canvas -->
+      <main class="flex-1 w-full max-w-[1160px] mx-auto p-md lg:p-xl flex flex-col gap-lg">
+
+        <!-- Page Title & Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-col gap-xxs">
+            <h1 data-design-text-token="portal-title" class="font-download text-portal-title text-slate-900">Student Grades</h1>
+            <p id="grades-context-subtitle" data-design-text-token="small" class="font-small text-small text-slate-600">2026/2027 • Year 2 • Physics • Term 1</p>
+          </div>
+
+          <button type="button" class="inline-flex items-center gap-xs h-10 px-md rounded-md border border-slate-border bg-surface text-slate-900 hover:bg-slate-canvas font-chip text-chip transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px] text-academic-navy" aria-hidden="true">download</span>
+            <span data-design-text-token="chip">Export Grades</span>
+          </button>
+        </div>
+
+        <!-- Student Grades Table -->
+        <section aria-labelledby="grades-table-title" class="w-full bg-surface rounded-md shadow-sm overflow-hidden flex flex-col">
+          <div class="px-lg py-md border-b border-slate-border/60 flex flex-wrap items-center justify-between gap-md">
+            <h2 id="grades-table-title" data-design-text-token="title" class="font-title text-title text-slate-900">Class Gradebook</h2>
+
+            <div class="flex flex-wrap items-center gap-sm">
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-[16px] text-slate-500 absolute left-sm pointer-events-none" aria-hidden="true">search</span>
+                <input id="grades-student-search" type="search" aria-label="Search student name or ID" placeholder="Search student..." class="h-9 w-[200px] pl-8 pr-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-500 focus:border-academic-navy focus:ring-academic-navy">
+              </div>
+
+              <label for="grades-subject-filter" class="sr-only">Filter by subject</label>
+              <select id="grades-subject-filter" aria-label="Filter grades by subject" class="h-9 min-w-[140px] bg-surface border border-slate-border rounded-md pl-sm pr-xl py-xs font-chip text-chip text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer">
+                <option value="Physics" selected>Physics</option>
+                <option value="Robotics">Robotics</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Chemistry">Chemistry</option>
+              </select>
+
+              <label for="grades-term-filter" class="sr-only">Filter by term</label>
+              <select id="grades-term-filter" aria-label="Filter grades by term" class="h-9 min-w-[130px] bg-surface border border-slate-border rounded-md pl-sm pr-xl py-xs font-chip text-chip text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer">
+                <option value="Term 1" selected>Term 1</option>
+                <option value="Term 2">Term 2</option>
+                <option value="Term 3">Term 3</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-border/60 bg-slate-canvas/60 text-slate-600">
+                  <th scope="col" class="py-sm pl-lg pr-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap" data-design-text-token="micro">Student ID</th>
+                  <th scope="col" class="py-sm px-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap" data-design-text-token="micro">Student Name</th>
+                  <th scope="col" class="py-sm px-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap text-right" data-design-text-token="micro">Weekly Tests (30%)</th>
+                  <th scope="col" class="py-sm px-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap text-right" data-design-text-token="micro">Practicals (20%)</th>
+                  <th scope="col" class="py-sm px-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap text-right" data-design-text-token="micro">Term Exam (50%)</th>
+                  <th scope="col" class="py-sm px-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap text-right" data-design-text-token="micro">Total (100%)</th>
+                  <th scope="col" class="py-sm px-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap" data-design-text-token="micro">Grade</th>
+                  <th scope="col" class="py-sm pl-sm pr-lg font-micro text-micro uppercase tracking-wider whitespace-nowrap text-right" data-design-text-token="micro">Status</th>
+                </tr>
+              </thead>
+              <tbody id="grades-table-body" class="divide-y divide-slate-border/60">
+                <tr class="grade-row hover:bg-slate-canvas/50 transition-colors duration-state-change ease-state-change" data-term="Term 1">
+                  <td class="py-md pl-lg pr-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STD-2011</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 whitespace-nowrap" data-design-text-token="caption-strong">Ifeanyi Okafor</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">26.10</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">17.80</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">43.50</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 tabular-nums text-right whitespace-nowrap" data-design-text-token="caption-strong">87.40%</td>
+                  <td class="py-md px-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-navy-tint text-academic-navy font-micro text-micro" data-design-text-token="micro">A</span>
+                  </td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Published</span>
+                  </td>
+                </tr>
+
+                <tr class="grade-row hover:bg-slate-canvas/50 transition-colors duration-state-change ease-state-change" data-term="Term 1">
+                  <td class="py-md pl-lg pr-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STD-2024</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 whitespace-nowrap" data-design-text-token="caption-strong">Halima Abdullahi</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">22.50</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">15.90</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">37.20</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 tabular-nums text-right whitespace-nowrap" data-design-text-token="caption-strong">75.60%</td>
+                  <td class="py-md px-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas text-slate-900 font-micro text-micro" data-design-text-token="micro">B</span>
+                  </td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Verified</span>
+                  </td>
+                </tr>
+
+                <tr class="grade-row hover:bg-slate-canvas/50 transition-colors duration-state-change ease-state-change" data-term="Term 1">
+                  <td class="py-md pl-lg pr-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STD-2038</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 whitespace-nowrap" data-design-text-token="caption-strong">Samuel Ogunleye</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">17.40</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">12.60</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">28.50</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 tabular-nums text-right whitespace-nowrap" data-design-text-token="caption-strong">58.50%</td>
+                  <td class="py-md px-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas text-slate-900 font-micro text-micro" data-design-text-token="micro">D</span>
+                  </td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-warning-bg text-status-warning font-micro text-micro" data-design-text-token="micro">Pending</span>
+                  </td>
+                </tr>
+
+                <tr class="grade-row hover:bg-slate-canvas/50 transition-colors duration-state-change ease-state-change" data-term="Term 1">
+                  <td class="py-md pl-lg pr-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STD-2045</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 whitespace-nowrap" data-design-text-token="caption-strong">Ngozi Eze</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">27.90</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">18.90</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">45.40</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 tabular-nums text-right whitespace-nowrap" data-design-text-token="caption-strong">92.20%</td>
+                  <td class="py-md px-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">A+</span>
+                  </td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Published</span>
+                  </td>
+                </tr>
+
+                <tr class="grade-row hover:bg-slate-canvas/50 transition-colors duration-state-change ease-state-change" data-term="Term 1">
+                  <td class="py-md pl-lg pr-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STD-2052</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 whitespace-nowrap" data-design-text-token="caption-strong">Yusuf Lawal</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">24.30</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">16.80</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">40.20</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 tabular-nums text-right whitespace-nowrap" data-design-text-token="caption-strong">81.30%</td>
+                  <td class="py-md px-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-navy-tint text-academic-navy font-micro text-micro" data-design-text-token="micro">A</span>
+                  </td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Verified</span>
+                  </td>
+                </tr>
+
+                <tr class="grade-row hover:bg-slate-canvas/50 transition-colors duration-state-change ease-state-change" data-term="Term 1">
+                  <td class="py-md pl-lg pr-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STD-2060</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 whitespace-nowrap" data-design-text-token="caption-strong">Amaka Nwankwo</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">20.40</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">14.20</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">33.80</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 tabular-nums text-right whitespace-nowrap" data-design-text-token="caption-strong">68.40%</td>
+                  <td class="py-md px-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas text-slate-900 font-micro text-micro" data-design-text-token="micro">C</span>
+                  </td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Verified</span>
+                  </td>
+                </tr>
+
+                <tr class="grade-row hover:bg-slate-canvas/50 transition-colors duration-state-change ease-state-change" data-term="Term 1">
+                  <td class="py-md pl-lg pr-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STD-2067</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 whitespace-nowrap" data-design-text-token="caption-strong">Damilola Adeyemi</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">25.50</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">17.10</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">41.90</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 tabular-nums text-right whitespace-nowrap" data-design-text-token="caption-strong">84.50%</td>
+                  <td class="py-md px-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-navy-tint text-academic-navy font-micro text-micro" data-design-text-token="micro">A</span>
+                  </td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Published</span>
+                  </td>
+                </tr>
+
+                <tr class="grade-row hover:bg-slate-canvas/50 transition-colors duration-state-change ease-state-change" data-term="Term 1">
+                  <td class="py-md pl-lg pr-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STD-2074</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 whitespace-nowrap" data-design-text-token="caption-strong">Sadiq Mohammed</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">23.40</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">16.20</td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 tabular-nums text-right whitespace-nowrap" data-design-text-token="small">38.90</td>
+                  <td class="py-md px-sm font-caption text-caption-strong text-slate-900 tabular-nums text-right whitespace-nowrap" data-design-text-token="caption-strong">78.50%</td>
+                  <td class="py-md px-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas text-slate-900 font-micro text-micro" data-design-text-token="micro">B</span>
+                  </td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-warning-bg text-status-warning font-micro text-micro" data-design-text-token="micro">Pending</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var termSelect = document.getElementById('grades-term-filter');
+      var subjectSelect = document.getElementById('grades-subject-filter');
+      var classSelect = document.getElementById('class-switcher');
+      var searchInput = document.getElementById('grades-student-search');
+      var subtitle = document.getElementById('grades-context-subtitle');
+      var rows = Array.from(document.querySelectorAll('.grade-row'));
+
+      function updateView() {
+        var classLabel = classSelect.value === 'year-1' ? 'Year 1' : 'Year 2';
+        subtitle.textContent = '2026/2027 • ' + classLabel + ' • ' + subjectSelect.value + ' • ' + termSelect.value;
+
+        var query = (searchInput.value || '').trim().toLowerCase();
+        rows.forEach(function (row) {
+          var text = row.textContent.toLowerCase();
+          var matchesSearch = !query || text.indexOf(query) !== -1;
+          row.classList.toggle('hidden', !matchesSearch);
+        });
+      }
+
+      termSelect.addEventListener('change', updateView);
+      subjectSelect.addEventListener('change', updateView);
+      classSelect.addEventListener('change', updateView);
+      searchInput.addEventListener('input', updateView);
+    })();
+  </script>
+
+</body></html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S-02: Student Assessment Lobby — Examination Management System</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4176e6',
+        'on-primary': '#0F0F0F',
+        'primary-tint': '#c0d0ee',
+        'headline-navy': '#152443',
+        'harness-glow': '#254163',
+        'canvas': '#f9f8f8',
+        'surface': '#ffffff',
+        'on-surface': '#1e232c',
+        'sky-haze': '#becfea',
+        'glass': '#ebf2f9',
+        'pill-fill': '#e9eef7',
+        'button-dark': '#17181c',
+        'on-button-dark': '#ffffff',
+        'harness-canvas': '#0a0a0a',
+        'harness-card': '#0f0f0f',
+        'code-surface': '#1d1d1d',
+        'harness-pill': '#1e293a',
+        'ink': '#1e232c',
+        'ink-strong': '#121c31',
+        'ink-muted': '#575757',
+        'ink-soft': '#81858c',
+        'on-dark-muted': '#858585',
+        'hairline': '#eae9e9',
+        'pill-border': '#c3ccd9',
+        'chip-border': '#bac5d6',
+        'academic-navy': '#1E3A8A',
+        'on-academic-navy': '#FFFFFF',
+        'slate-canvas': '#F8FAFC',
+        'slate-border': '#E2E8F0',
+        'slate-900': '#0F172A',
+        'on-slate-900': '#FFFFFF',
+        'slate-600': '#475569',
+        'slate-500': '#64748B',
+        'status-success': '#15803D',
+        'status-success-bg': '#F0FDF4',
+        'status-success-border': '#BBF7D0',
+        'status-error': '#B91C1C',
+        'status-error-bg': '#FEF2F2',
+        'status-error-border': '#FECACA',
+        'status-warning': '#B45309',
+        'status-warning-bg': '#FFFBEB',
+        'status-warning-border': '#FDE68A',
+        'status-warning-dot': '#D97706',
+        'navy-tint': '#EFF6FF',
+        'slate-soft': '#F1F5F9',
+        'slate-border-strong': '#CBD5E1',
+        'focus-ring': '#1E3A8A',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'chip': '18px',
+        'xl': '24px',
+        'pill': '100px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'form-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'card-pad': '36px',
+        'xxl': '48px',
+        'section': '80px',
+        'section-lg': '160px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'heading': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'subtitle': ['"DM Sans"', 'sans-serif'],
+        'question': ['"Inter"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'prompt': ['"DM Sans"', 'sans-serif'],
+        'announcement': ['"DM Sans"', 'sans-serif'],
+        'button': ['"DM Sans"', 'sans-serif'],
+        'nav': ['"DM Sans"', 'sans-serif'],
+        'caption': ['"DM Sans"', 'sans-serif'],
+        'small': ['"DM Sans"', 'sans-serif'],
+        'chip': ['"DM Sans"', 'sans-serif'],
+        'micro': ['"DM Sans"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+        'download': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['50px', { lineHeight: '77.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-harness': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '400' }],
+        'display-harness-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'heading-harness': ['36px', { lineHeight: '54px', letterSpacing: '-0.72px', fontWeight: '400' }],
+        'heading-harness-mobile': ['26px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'heading-research': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'heading-research-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'heading-news': ['30px', { lineHeight: '45px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'download-title': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'subtitle': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'portal-title': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'card-title': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title': ['18px', { lineHeight: '27px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'question-stem': ['17px', { lineHeight: '27.2px', letterSpacing: '0px', fontWeight: '400' }],
+        'body': ['16px', { lineHeight: '25.6px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'prompt': ['16px', { lineHeight: '22.4px', letterSpacing: '0px', fontWeight: '400' }],
+        'announcement': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'button': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'nav-link': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-strong': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'small': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'chip': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '500' }],
+        'micro': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'code': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-body': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-button': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;family=Montserrat:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-slate-canvas text-ink font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Left Navigation Sidebar (220px fixed width) -->
+    <aside class="w-full lg:w-[220px] shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-slate-border lg:min-h-[1024px] flex flex-col py-md lg:py-lg" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <a href="#assessment-lobby" class="flex items-center gap-sm px-lg pb-lg lg:pb-xl shrink-0" aria-label="Cyphersment Home">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-hidden="true">
+          <path d="M16 2L28 8.5V23.5L16 30L4 23.5V8.5L16 2Z" fill="#1E3A8A"></path>
+          <path d="M16 5.5L24.8 10.3V21.7L16 26.5L7.2 21.7V10.3L16 5.5Z" stroke="#4176E6" stroke-width="1.25"></path>
+          <path d="M19.5 12.2C18.5 11.4 17.3 11 16 11C13.2 11 11 13.2 11 16C11 18.8 13.2 21 16 21C17.4 21 18.7 20.4 19.6 19.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M15.2 16L17.4 18.2L22.2 13" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span data-design-text-token="body-strong" class="font-question text-body-strong font-semibold text-slate-900 tracking-tight">Cyphersment</span>
+      </a>
+      <nav aria-label="Primary Navigation" class="flex-1 flex flex-row lg:flex-col gap-xxs overflow-x-auto">
+        <a href="#assessment-lobby" aria-current="page" class="flex items-center gap-sm px-lg py-sm bg-academic-navy text-on-academic-navy font-caption text-caption-strong whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">assignment</span>
+          <span data-design-text-token="caption-strong" class="min-w-0">Assessment Lobby</span>
+        </a>
+        <a href="#term-results" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="caption">Term Results</span>
+        </a>
+      </nav>
+      <div class="pt-md px-lg mt-auto shrink-0">
+        <button type="button" class="w-full flex items-center gap-sm py-sm rounded text-slate-600 hover:text-status-error font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">logout</span>
+          <span data-design-text-token="caption">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Content Shell -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- 2. Top Global Context Header Bar (64px height) -->
+      <header class="min-h-[64px] bg-surface border-b border-slate-border/60 px-md lg:px-xl py-sm flex flex-wrap items-center justify-between gap-md">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
+          <span data-design-text-token="small" class="font-small text-small text-slate-500">Student</span>
+          <span class="text-slate-500" aria-hidden="true">/</span>
+          <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Assessment Lobby</span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-lg">
+          <div class="relative flex items-center w-full sm:w-[240px]">
+            <span class="material-symbols-outlined text-[18px] text-slate-500 absolute left-xs pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" aria-label="Search assessments" placeholder="Search assessments..." class="h-9 w-full pl-8 pr-sm border-0 bg-transparent font-caption text-caption text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-0">
+          </div>
+
+          <div class="flex items-center gap-md">
+            <button type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            </button>
+            <div class="flex items-center gap-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDLkKbz-E9teyPtI4Pljqg4u88PQczMqhNdeD_J36_AZFQksS6okjAkPUN2AaOZGqg2bNBj7T641lG-Xd8AZ1_GQL2FI1PUTrwbMdMZcA8gVecu6eTSVaAdR7D-QnJIn1zzuUwLRI8jjtp1aXxdsRLSci5ZnWUCxXQmRevPfmlzVfDAXXblPkzeKpbYftsyYgJyI0g0cleYTRGNNfK4l0IXi_2eSkzMU0t9togtK3DTN4VTkF4ud037-XsFHOIh" alt="Tunde Adeyemi" class="w-8 h-8 rounded-full object-cover border border-slate-border shrink-0">
+              <div class="flex flex-col leading-tight">
+                <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Tunde Adeyemi</span>
+                <span data-design-text-token="small" class="font-small text-small text-slate-500 tabular-nums">STU-2026-042</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3. Main Content Canvas -->
+      <main class="flex-1 w-full max-w-[1040px] mx-auto p-md lg:p-xl flex flex-col gap-xl">
+
+        <!-- ZONE A: Today's Sequential Assessment Schedule -->
+        <section aria-labelledby="zone-a-title" class="flex flex-col gap-lg">
+          <div class="flex flex-wrap items-end justify-between gap-md">
+            <div class="flex flex-col gap-xxs">
+              <h1 id="zone-a-title" data-design-text-token="portal-title" class="font-download text-portal-title text-slate-900 text-balance">Assessments</h1>
+              <p data-design-text-token="small" class="font-small text-small text-slate-500 text-pretty">Complete five timed online objective tests, followed by paper-based theory assessments.</p>
+            </div>
+          </div>
+
+          <!-- Sequential Assessment Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+
+            <!-- Card 1: MATHEMATICS (Submitted) -->
+            <article class="bg-surface border border-slate-border/80 rounded-md p-lg shadow-sm flex items-start justify-between gap-md hover:border-slate-border transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="small" class="font-small text-small text-slate-500 tabular-nums">01 • 08:20 – 09:00</span>
+                <h2 data-design-text-token="body-strong" class="font-body text-body-strong text-slate-900">Mathematics (MATHS)</h2>
+              </div>
+
+              <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg border border-status-success-border text-status-success shrink-0">
+                <span data-design-text-token="micro" class="font-micro text-micro">Submitted</span>
+              </span>
+            </article>
+
+            <!-- Card 2: BIOLOGY (Missed) -->
+            <article class="bg-surface border border-status-error-border rounded-md p-lg shadow-sm flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="small" class="font-small text-small text-slate-500 tabular-nums">02 • 09:05 – 09:45</span>
+                <h2 data-design-text-token="body-strong" class="font-body text-body-strong text-slate-900">Biology (BIO)</h2>
+              </div>
+
+              <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-error-bg border border-status-error-border text-status-error shrink-0">
+                <span data-design-text-token="micro" class="font-micro text-micro">Missed</span>
+              </span>
+            </article>
+
+            <!-- Card 3: PHYSICS (Active Now — Featured Full-Width Card) -->
+            <article class="md:col-span-2 bg-surface border-2 border-academic-navy rounded-md p-lg shadow-md flex flex-wrap items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-academic-navy tabular-nums">03 • 09:50 – 10:30</span>
+                <h2 data-design-text-token="title" class="font-title text-title text-slate-900">Physics (PHY)</h2>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-md">
+                <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-academic-navy tabular-nums">Closes in 37:20</span>
+                <button id="open-verify-modal" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-xs h-10 px-lg rounded-md bg-academic-navy text-on-academic-navy hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic-navy focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="button" class="font-button text-button">Start Objective Test</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Card 4: CIVIC EDUCATION (Locked) -->
+            <article class="bg-surface border border-slate-border/80 rounded-md p-lg shadow-sm flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="small" class="font-small text-small text-slate-500 tabular-nums">04 • 10:35 – 11:15</span>
+                <h2 data-design-text-token="body-strong" class="font-body text-body-strong text-slate-900">Civic Education (CIVIC)</h2>
+              </div>
+
+              <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas border border-slate-border text-slate-600 shrink-0">
+                <span data-design-text-token="micro" class="font-micro text-micro">Locked</span>
+              </span>
+            </article>
+
+            <!-- Card 5: ROBOTICS (Locked) -->
+            <article class="bg-surface border border-slate-border/80 rounded-md p-lg shadow-sm flex items-start justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="small" class="font-small text-small text-slate-500 tabular-nums">05 • 11:20 – 12:00</span>
+                <h2 data-design-text-token="body-strong" class="font-body text-body-strong text-slate-900">Robotics (ROB)</h2>
+              </div>
+
+              <span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas border border-slate-border text-slate-600 shrink-0">
+                <span data-design-text-token="micro" class="font-micro text-micro">Locked</span>
+              </span>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- ZONE B: Recent Submission Receipts -->
+        
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive Pre-Test Verification Modal (hidden by default, opened by Start Objective Test) -->
+  <div id="verify-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-md">
+    <div class="w-full max-w-[480px] bg-surface border border-slate-border rounded-md shadow-xl p-xl flex flex-col gap-lg">
+      <header class="flex flex-col gap-xxs">
+        <h2 id="modal-title" data-design-text-token="portal-title" class="font-download text-portal-title text-slate-900">Pre-Test Verification</h2>
+        <p data-design-text-token="small" class="font-small text-small text-slate-500">Confirm your assessment details before starting the timer.</p>
+      </header>
+
+      <dl class="bg-slate-canvas border border-slate-border rounded p-md grid grid-cols-2 gap-sm">
+        <div class="flex flex-col gap-xxs">
+          <dt data-design-text-token="micro" class="font-micro text-micro text-slate-500">Student</dt>
+          <dd data-design-text-token="small" class="font-small text-small text-slate-900 tabular-nums">Tunde Adeyemi • STU-2026-042</dd>
+        </div>
+        <div class="flex flex-col gap-xxs">
+          <dt data-design-text-token="micro" class="font-micro text-micro text-slate-500">Cohort</dt>
+          <dd data-design-text-token="small" class="font-small text-small text-slate-900">Year 2</dd>
+        </div>
+        <div class="flex flex-col gap-xxs">
+          <dt data-design-text-token="micro" class="font-micro text-micro text-slate-500">Subject</dt>
+          <dd data-design-text-token="small" class="font-small text-small text-slate-900">Physics — Week 3 Objective</dd>
+        </div>
+        <div class="flex flex-col gap-xxs">
+          <dt data-design-text-token="micro" class="font-micro text-micro text-slate-500">Format</dt>
+          <dd data-design-text-token="small" class="font-small text-small text-slate-900 tabular-nums">20 Questions • 30 Minutes</dd>
+        </div>
+      </dl>
+
+      <ul class="flex flex-col gap-xs list-disc pl-md text-slate-600">
+        <li data-design-text-token="small" class="font-small text-small text-pretty">Single attempt only — once started, the test cannot be restarted.</li>
+        <li data-design-text-token="small" class="font-small text-small text-pretty">Answers save automatically after every selection.</li>
+        <li data-design-text-token="small" class="font-small text-small text-pretty">The test auto-submits at 00:00, after which you will proceed to your 5-question paper theory sheet.</li>
+      </ul>
+
+      <footer class="flex items-center justify-end gap-sm pt-sm border-t border-slate-border">
+        <button id="close-verify-modal" type="button" class="inline-flex items-center justify-center h-[44px] px-lg rounded border border-slate-border bg-surface text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="button" class="font-button text-button">Cancel</span>
+        </button>
+        <button type="button" class="inline-flex items-center justify-center h-[44px] px-lg rounded bg-academic-navy text-on-academic-navy hover:bg-slate-900 transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="button" class="font-button text-button">Begin Test Now</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    var modal = document.getElementById('verify-modal');
+    var openBtn = document.getElementById('open-verify-modal');
+    var closeBtn = document.getElementById('close-verify-modal');
+    if (openBtn && modal) {
+      openBtn.addEventListener('click', function () {
+        modal.classList.remove('hidden');
+      });
+    }
+    if (closeBtn && modal) {
+      closeBtn.addEventListener('click', function () {
+        modal.classList.add('hidden');
+      });
+    }
+  </script>
+
+
+</body></html>

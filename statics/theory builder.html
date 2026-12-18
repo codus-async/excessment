@@ -1,0 +1,625 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S-07: Tests Design (Theory Question Builder) — Examination Management System</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4176e6',
+        'on-primary': '#0F0F0F',
+        'primary-tint': '#c0d0ee',
+        'headline-navy': '#152443',
+        'harness-glow': '#254163',
+        'canvas': '#f9f8f8',
+        'surface': '#ffffff',
+        'on-surface': '#1e232c',
+        'sky-haze': '#becfea',
+        'glass': '#ebf2f9',
+        'pill-fill': '#e9eef7',
+        'button-dark': '#17181c',
+        'on-button-dark': '#ffffff',
+        'harness-canvas': '#0a0a0a',
+        'harness-card': '#0f0f0f',
+        'code-surface': '#1d1d1d',
+        'harness-pill': '#1e293a',
+        'ink': '#1e232c',
+        'ink-strong': '#121c31',
+        'ink-muted': '#575757',
+        'ink-soft': '#81858c',
+        'on-dark-muted': '#858585',
+        'hairline': '#eae9e9',
+        'pill-border': '#c3ccd9',
+        'chip-border': '#bac5d6',
+        'academic-navy': '#1E3A8A',
+        'on-academic-navy': '#FFFFFF',
+        'slate-canvas': '#F8FAFC',
+        'slate-border': '#E2E8F0',
+        'slate-900': '#0F172A',
+        'on-slate-900': '#FFFFFF',
+        'slate-600': '#475569',
+        'slate-500': '#64748B',
+        'status-success': '#15803D',
+        'status-success-bg': '#F0FDF4',
+        'status-success-border': '#BBF7D0',
+        'status-error': '#B91C1C',
+        'status-error-bg': '#FEF2F2',
+        'status-error-border': '#FECACA',
+        'status-warning': '#B45309',
+        'status-warning-bg': '#FFFBEB',
+        'status-warning-border': '#FDE68A',
+        'status-warning-dot': '#D97706',
+        'navy-tint': '#EFF6FF',
+        'slate-soft': '#F1F5F9',
+        'slate-border-strong': '#CBD5E1',
+        'focus-ring': '#1E3A8A',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'chip': '18px',
+        'xl': '24px',
+        'pill': '100px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'form-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'card-pad': '36px',
+        'xxl': '48px',
+        'section': '80px',
+        'section-lg': '160px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'heading': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'subtitle': ['"DM Sans"', 'sans-serif'],
+        'question': ['"Inter"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'prompt': ['"DM Sans"', 'sans-serif'],
+        'announcement': ['"DM Sans"', 'sans-serif'],
+        'button': ['"DM Sans"', 'sans-serif'],
+        'nav': ['"DM Sans"', 'sans-serif'],
+        'caption': ['"DM Sans"', 'sans-serif'],
+        'small': ['"DM Sans"', 'sans-serif'],
+        'chip': ['"DM Sans"', 'sans-serif'],
+        'micro': ['"DM Sans"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+        'download': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['50px', { lineHeight: '77.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-harness': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '400' }],
+        'display-harness-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'heading-harness': ['36px', { lineHeight: '54px', letterSpacing: '-0.72px', fontWeight: '400' }],
+        'heading-harness-mobile': ['26px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'heading-research': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'heading-research-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'heading-news': ['30px', { lineHeight: '45px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'download-title': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'subtitle': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'portal-title': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'card-title': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title': ['18px', { lineHeight: '27px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'question-stem': ['17px', { lineHeight: '27.2px', letterSpacing: '0px', fontWeight: '400' }],
+        'body': ['16px', { lineHeight: '25.6px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'prompt': ['16px', { lineHeight: '22.4px', letterSpacing: '0px', fontWeight: '400' }],
+        'announcement': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'button': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'nav-link': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-strong': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'small': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'chip': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '500' }],
+        'micro': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'code': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-body': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-button': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;family=Montserrat:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-slate-canvas text-ink font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Left Navigation Sidebar (220px fixed width, aligned with Cyphersment shell) -->
+    <aside class="w-full lg:w-[220px] shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-slate-border lg:min-h-[1024px] flex flex-col py-md lg:py-lg" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <a href="#overview" class="flex items-center gap-sm px-lg pb-lg lg:pb-xl shrink-0" aria-label="Cyphersment Home">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-hidden="true">
+          <path d="M16 2L28 8.5V23.5L16 30L4 23.5V8.5L16 2Z" fill="#1E3A8A"></path>
+          <path d="M16 5.5L24.8 10.3V21.7L16 26.5L7.2 21.7V10.3L16 5.5Z" stroke="#4176E6" stroke-width="1.25"></path>
+          <path d="M19.5 12.2C18.5 11.4 17.3 11 16 11C13.2 11 11 13.2 11 16C11 18.8 13.2 21 16 21C17.4 21 18.7 20.4 19.6 19.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M15.2 16L17.4 18.2L22.2 13" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span data-design-text-token="body-strong" class="font-question text-body-strong font-semibold text-slate-900 tracking-tight">Cyphersment</span>
+      </a>
+      <div class="px-md mb-md shrink-0">
+        <div class="flex items-center gap-sm px-sm py-xs rounded-md bg-slate-canvas border border-slate-border shadow-sm">
+          <span class="material-symbols-outlined text-[18px] text-academic-navy shrink-0" aria-hidden="true">school</span>
+          <label for="class-switcher" class="sr-only">Switch Class</label>
+          <select id="class-switcher" aria-label="Switch Class" class="w-full border-0 p-0 pr-6 bg-transparent text-slate-900 font-caption text-caption-strong focus:ring-0 cursor-pointer">
+            <option value="year-2" selected class="text-slate-900 bg-surface">Year 2</option>
+            <option value="year-1" class="text-slate-900 bg-surface">Year 1</option>
+          </select>
+        </div>
+      </div>
+
+      <nav aria-label="Primary Navigation" class="flex-1 flex flex-row lg:flex-col gap-xxs overflow-x-auto">
+        <a href="#overview" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="caption">Overview</span>
+        </a>
+        <a href="#tests" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">quiz</span>
+          <span data-design-text-token="caption">Tests</span>
+        </a>
+        <a href="#design" aria-current="page" class="flex items-center gap-sm px-lg py-sm bg-academic-navy text-on-academic-navy font-caption text-caption-strong transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">design_services</span>
+          <span data-design-text-token="caption-strong">Design</span>
+        </a>
+        <a href="#grades" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="caption">Grades</span>
+        </a>
+      </nav>
+      <div class="pt-md px-lg mt-auto shrink-0">
+        <button type="button" class="w-full flex items-center gap-sm py-sm rounded text-slate-600 hover:text-status-error font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">logout</span>
+          <span data-design-text-token="caption">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Content Shell -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- 2. Top Global Context Header Bar (64px height, aligned with Cyphersment shell) -->
+      <header class="min-h-[64px] bg-surface border-b border-slate-border/60 px-md lg:px-xl py-sm flex flex-wrap items-center justify-between gap-md">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
+          <span data-design-text-token="small" class="font-small text-small text-slate-500">Tutor</span>
+          <span class="text-slate-500" aria-hidden="true">/</span>
+          <span data-design-text-token="small" class="font-small text-small text-slate-500">Tests Design</span>
+          <span class="text-slate-500" aria-hidden="true">/</span>
+          <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Create Theory Questions</span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-lg">
+          <div class="relative flex items-center w-full sm:w-[220px]">
+            <span class="material-symbols-outlined text-[18px] text-slate-500 absolute left-xs pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" aria-label="Search questions" placeholder="Search questions..." class="h-9 w-full pl-8 pr-sm border-0 bg-transparent font-caption text-caption text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-0">
+          </div>
+
+          <div class="flex items-center gap-md">
+            <button type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            </button>
+            <div class="flex items-center gap-sm">
+              <div class="w-8 h-8 rounded-full bg-academic-navy text-on-academic-navy flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">CO</div>
+              <div class="flex flex-col leading-tight">
+                <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Mrs. Chidinma Okafor</span>
+                <span data-design-text-token="small" class="font-small text-small text-slate-500 tabular-nums">TUT-014</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3. Main Content Canvas -->
+      <main class="flex-1 w-full max-w-[1160px] mx-auto p-md lg:p-xl flex flex-col gap-lg">
+
+        <!-- Page Title & Subject / Week / Export -->
+        <div class="flex flex-wrap items-end justify-between gap-md">
+          <div class="flex flex-col gap-xxs">
+            <h1 data-design-text-token="portal-title" class="font-download text-portal-title text-slate-900">Create Theory Questions</h1>
+            <p data-design-text-token="small" class="font-small text-small text-slate-600">Add theory questions, optional diagrams, and nested sub-questions.</p>
+          </div>
+
+          <div class="flex flex-wrap items-end gap-md">
+            <div class="flex flex-col gap-xxs min-w-[170px]">
+              <label for="theory-subject" data-design-text-token="micro" class="font-micro text-micro uppercase tracking-wider text-slate-600">Subject</label>
+              <select id="theory-subject" class="h-9 px-sm rounded-md border border-slate-border bg-surface font-caption text-caption-strong text-slate-900 shadow-sm focus:border-academic-navy focus:ring-academic-navy">
+                <option value="Physics" selected>Physics</option>
+                <option value="Robotics">Robotics</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Chemistry">Chemistry</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-xxs min-w-[150px]">
+              <label for="theory-week" data-design-text-token="micro" class="font-micro text-micro uppercase tracking-wider text-slate-600">Week</label>
+              <select id="theory-week" class="h-9 px-sm rounded-md border border-slate-border bg-surface font-caption text-caption-strong text-slate-900 shadow-sm focus:border-academic-navy focus:ring-academic-navy">
+                <option value="Week 1">Week 1</option>
+                <option value="Week 2">Week 2</option>
+                <option value="Week 3">Week 3</option>
+                <option value="Week 4" selected>Week 4</option>
+                <option value="Week 5">Week 5</option>
+                <option value="Week 6">Week 6</option>
+                <option value="Term Exam">Term Exam</option>
+              </select>
+            </div>
+            <button type="button" id="export-theory-btn" class="inline-flex items-center gap-xs h-9 px-md rounded-md bg-surface border border-slate-border text-slate-900 hover:bg-slate-canvas shadow-sm font-chip text-chip transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px] text-academic-navy" aria-hidden="true">download</span>
+              <span data-design-text-token="chip">Export</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clean Unified Card: Structured Theory Questions -->
+        <section aria-label="Theory Questions Editor" class="bg-surface rounded-md shadow-sm border border-slate-border/60 flex flex-col overflow-hidden">
+          <div id="theory-questions-container" class="divide-y divide-slate-border/60">
+            <!-- Question 1 (with sub-questions a -> i, ii, and b) -->
+            <div class="theory-root p-lg flex flex-col gap-md" data-root-num="1">
+              <!-- Root Row 1 -->
+              <div class="flex items-start gap-sm">
+                <span class="w-7 h-7 mt-1 rounded-md bg-academic-navy text-on-academic-navy font-caption text-caption-strong tabular-nums flex items-center justify-center shrink-0">1</span>
+                <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                  <div class="flex items-center gap-xs">
+                    <input type="text" aria-label="Question 1" value="State Faraday&#39;s laws of electromagnetic induction and explain the factors affecting induced EMF." placeholder="Enter main theory question..." class="flex-1 min-w-0 h-9 px-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-400 focus:border-academic-navy focus:ring-academic-navy">
+                    <div class="flex items-center gap-xxs shrink-0">
+                      <label title="Attach image" class="image-picker-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-academic-navy hover:bg-slate-canvas cursor-pointer transition-colors">
+                        <input type="file" accept="image/*" class="row-image-input sr-only">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                      </label>
+                      <button type="button" class="add-sub-btn inline-flex items-center gap-xxs h-8 px-sm rounded-md text-slate-600 hover:text-academic-navy hover:bg-slate-canvas font-chip text-chip transition-colors">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subdirectory_arrow_right</span>
+                        <span data-design-text-token="chip">Sub</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Level 1 Sub-Questions Container (a, b, ...) -->
+              <div class="sub-level-1 ml-9 pl-md border-l border-slate-border flex flex-col gap-md">
+                <!-- Sub-question 1(a) -->
+                <div class="theory-sub-1 flex flex-col gap-sm" data-sub1-index="0">
+                  <div class="flex items-start gap-sm">
+                    <span class="w-6 h-6 mt-1.5 rounded bg-navy-tint text-academic-navy font-caption text-caption-strong flex items-center justify-center shrink-0">a</span>
+                    <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                      <div class="flex items-start gap-xs">
+                        <textarea rows="2" aria-label="Question 1a" placeholder="Enter sub-question (a)..." class="flex-1 min-w-0 py-xs px-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-400 leading-snug resize-none focus:border-academic-navy focus:ring-academic-navy">Derive the expression for induced EMF in a straight conductor moving perpendicular to a magnetic field.</textarea>
+                        <div class="flex items-center gap-xxs pt-0.5 shrink-0">
+                          <label title="Attach image" class="image-picker-btn inline-flex items-center gap-xxs h-8 px-xs rounded-md bg-navy-tint text-academic-navy font-small text-small cursor-pointer transition-colors">
+                            <input type="file" accept="image/*" class="row-image-input sr-only">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">image</span>
+                            <span class="image-label" data-design-text-token="small">fig_01a.png</span>
+                          </label>
+                          <button type="button" class="add-sub2-btn inline-flex items-center gap-xxs h-8 px-xs rounded-md text-slate-600 hover:text-academic-navy hover:bg-slate-canvas font-chip text-chip transition-colors">
+                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">subdirectory_arrow_right</span>
+                            <span data-design-text-token="chip">Sub</span>
+                          </button>
+                          <button type="button" aria-label="Remove sub-question a" class="remove-node-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-status-error hover:bg-status-error-bg transition-colors">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Level 2 Sub-Questions Container (i, ii, ...) -->
+                  <div class="sub-level-2 ml-8 pl-md border-l border-slate-border/70 flex flex-col gap-xs">
+                    <!-- 1(a)(i) -->
+                    <div class="theory-sub-2 flex items-center gap-sm">
+                      <span class="w-6 h-6 rounded bg-slate-canvas text-slate-600 font-small text-small font-medium flex items-center justify-center shrink-0">i</span>
+                      <input type="text" aria-label="Question 1a(i)" value="Calculate the induced EMF when a 0.4 m rod moves at 5 m/s in a 0.25 T field." placeholder="Enter sub-question (i)..." class="flex-1 min-w-0 h-9 px-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-400 focus:border-academic-navy focus:ring-academic-navy">
+                      <div class="flex items-center gap-xxs shrink-0">
+                        <label title="Attach image" class="image-picker-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-academic-navy hover:bg-slate-canvas cursor-pointer transition-colors">
+                          <input type="file" accept="image/*" class="row-image-input sr-only">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                        </label>
+                        <button type="button" aria-label="Remove sub-question i" class="remove-node-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-status-error hover:bg-status-error-bg transition-colors">
+                          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- 1(a)(ii) -->
+                    <div class="theory-sub-2 flex items-center gap-sm">
+                      <span class="w-6 h-6 rounded bg-slate-canvas text-slate-600 font-small text-small font-medium flex items-center justify-center shrink-0">ii</span>
+                      <input type="text" aria-label="Question 1a(ii)" value="State the direction of the induced current using Fleming&#39;s Right-Hand Rule." placeholder="Enter sub-question (ii)..." class="flex-1 min-w-0 h-9 px-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-400 focus:border-academic-navy focus:ring-academic-navy">
+                      <div class="flex items-center gap-xxs shrink-0">
+                        <label title="Attach image" class="image-picker-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-academic-navy hover:bg-slate-canvas cursor-pointer transition-colors">
+                          <input type="file" accept="image/*" class="row-image-input sr-only">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                        </label>
+                        <button type="button" aria-label="Remove sub-question ii" class="remove-node-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-status-error hover:bg-status-error-bg transition-colors">
+                          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sub-question 1(b) -->
+                <div class="theory-sub-1 flex flex-col gap-sm" data-sub1-index="1">
+                  <div class="flex items-center gap-sm">
+                    <span class="w-6 h-6 rounded bg-navy-tint text-academic-navy font-caption text-caption-strong flex items-center justify-center shrink-0">b</span>
+                    <input type="text" aria-label="Question 1b" value="Explain two practical applications of eddy currents in electrical braking systems." placeholder="Enter sub-question (b)..." class="flex-1 min-w-0 h-9 px-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-400 focus:border-academic-navy focus:ring-academic-navy">
+                    <div class="flex items-center gap-xxs shrink-0">
+                      <label title="Attach image" class="image-picker-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-academic-navy hover:bg-slate-canvas cursor-pointer transition-colors">
+                        <input type="file" accept="image/*" class="row-image-input sr-only">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                      </label>
+                      <button type="button" class="add-sub2-btn inline-flex items-center gap-xxs h-8 px-xs rounded-md text-slate-600 hover:text-academic-navy hover:bg-slate-canvas font-chip text-chip transition-colors">
+                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">subdirectory_arrow_right</span>
+                        <span data-design-text-token="chip">Sub</span>
+                      </button>
+                      <button type="button" aria-label="Remove sub-question b" class="remove-node-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-status-error hover:bg-status-error-bg transition-colors">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="sub-level-2 ml-8 pl-md border-l border-slate-border/70 flex flex-col gap-xs hidden"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="theory-root px-lg py-md flex flex-col gap-sm" data-root-num="2">
+              <div class="flex items-center gap-sm">
+                <span class="w-7 h-7 rounded-md bg-slate-canvas text-slate-700 font-caption text-caption-strong tabular-nums flex items-center justify-center shrink-0">2</span>
+                <input type="text" aria-label="Question 2" placeholder="Enter main theory question..." class="flex-1 min-w-0 h-9 px-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-400 focus:border-academic-navy focus:ring-academic-navy">
+                <div class="flex items-center gap-xxs shrink-0">
+                  <label title="Attach image" class="image-picker-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-academic-navy hover:bg-slate-canvas cursor-pointer transition-colors">
+                    <input type="file" accept="image/*" class="row-image-input sr-only">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                  </label>
+                  <button type="button" class="add-sub-btn inline-flex items-center gap-xxs h-8 px-sm rounded-md text-slate-600 hover:text-academic-navy hover:bg-slate-canvas font-chip text-chip transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subdirectory_arrow_right</span>
+                    <span data-design-text-token="chip">Sub</span>
+                  </button>
+                </div>
+              </div>
+              <div class="sub-level-1 ml-9 pl-md border-l border-slate-border flex flex-col gap-md hidden"></div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="theory-root px-lg py-md flex flex-col gap-sm" data-root-num="3">
+              <div class="flex items-center gap-sm">
+                <span class="w-7 h-7 rounded-md bg-slate-canvas text-slate-700 font-caption text-caption-strong tabular-nums flex items-center justify-center shrink-0">3</span>
+                <input type="text" aria-label="Question 3" placeholder="Enter main theory question..." class="flex-1 min-w-0 h-9 px-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-400 focus:border-academic-navy focus:ring-academic-navy">
+                <div class="flex items-center gap-xxs shrink-0">
+                  <label title="Attach image" class="image-picker-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-academic-navy hover:bg-slate-canvas cursor-pointer transition-colors">
+                    <input type="file" accept="image/*" class="row-image-input sr-only">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                  </label>
+                  <button type="button" class="add-sub-btn inline-flex items-center gap-xxs h-8 px-sm rounded-md text-slate-600 hover:text-academic-navy hover:bg-slate-canvas font-chip text-chip transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subdirectory_arrow_right</span>
+                    <span data-design-text-token="chip">Sub</span>
+                  </button>
+                </div>
+              </div>
+              <div class="sub-level-1 ml-9 pl-md border-l border-slate-border flex flex-col gap-md hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-wrap items-center gap-sm">
+            <label for="import-theory-input" class="inline-flex items-center gap-xs h-9 px-md rounded-md bg-surface border border-slate-border text-slate-900 hover:bg-slate-canvas shadow-sm font-chip text-chip cursor-pointer transition-colors duration-state-change ease-state-change">
+              <input id="import-theory-input" type="file" accept=".pdf,.doc,.docx,.csv" class="sr-only">
+              <span class="material-symbols-outlined text-[16px] text-academic-navy" aria-hidden="true">upload_file</span>
+              <span id="import-theory-label" data-design-text-token="chip">Import</span>
+            </label>
+            <button type="button" id="add-more-theory-btn" class="inline-flex items-center gap-xs h-9 px-md rounded-md bg-surface border border-slate-border text-slate-900 hover:bg-slate-canvas shadow-sm font-chip text-chip transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              <span data-design-text-token="chip">Add More</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <button type="button" class="inline-flex items-center justify-center h-9 px-md rounded-md bg-surface border border-slate-border text-slate-900 hover:bg-slate-canvas font-chip text-chip transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="chip">Cancel</span>
+            </button>
+            <button type="button" id="save-theory-btn" class="inline-flex items-center gap-xs h-9 px-md rounded-md bg-academic-navy text-on-academic-navy hover:bg-academic-navy/90 shadow-sm font-chip text-chip transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">save</span>
+              <span data-design-text-token="chip">Save</span>
+            </button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const container = document.getElementById('theory-questions-container');
+      const addMoreBtn = document.getElementById('add-more-theory-btn');
+      const importInput = document.getElementById('import-theory-input');
+      const importLabel = document.getElementById('import-theory-label');
+      const romans = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'];
+
+      function bindImagePickers(scope) {
+        Array.from(scope.querySelectorAll('.image-picker-btn')).forEach((btn) => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          const input = btn.querySelector('.row-image-input');
+          if (!input) return;
+          input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (file) {
+              btn.className = 'image-picker-btn inline-flex items-center gap-xxs h-8 px-xs rounded-md bg-navy-tint text-academic-navy font-small text-small cursor-pointer transition-colors';
+              let label = btn.querySelector('.image-label');
+              if (!label) {
+                label = document.createElement('span');
+                label.className = 'image-label';
+                btn.appendChild(label);
+              }
+              label.textContent = file.name;
+            }
+          });
+        });
+      }
+
+      function bindRemoveButtons(scope) {
+        Array.from(scope.querySelectorAll('.remove-node-btn')).forEach((btn) => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', () => {
+            const item = btn.closest('.theory-sub-2') || btn.closest('.theory-sub-1');
+            if (!item) return;
+            const parent = item.parentElement;
+            item.remove();
+            if (parent && parent.children.length === 0) {
+              parent.classList.add('hidden');
+            }
+          });
+        });
+      }
+
+      function bindSub2Buttons(scope) {
+        Array.from(scope.querySelectorAll('.add-sub2-btn')).forEach((btn) => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', () => {
+            const sub1 = btn.closest('.theory-sub-1');
+            const list = sub1 && sub1.querySelector('.sub-level-2');
+            if (!list) return;
+            list.classList.remove('hidden');
+            const idx = list.querySelectorAll('.theory-sub-2').length;
+            const label = romans[idx] || String(idx + 1);
+            const row = document.createElement('div');
+            row.className = 'theory-sub-2 flex items-center gap-sm';
+            row.innerHTML = `
+              <span class="w-6 h-6 rounded bg-slate-canvas text-slate-600 font-small text-small font-medium flex items-center justify-center shrink-0">${label}</span>
+              <input type="text" aria-label="Sub-question ${label}" placeholder="Enter sub-question (${label})..." class="flex-1 min-w-0 h-9 px-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-400 focus:border-academic-navy focus:ring-academic-navy">
+              <div class="flex items-center gap-xxs shrink-0">
+                <label title="Attach image" class="image-picker-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-academic-navy hover:bg-slate-canvas cursor-pointer transition-colors">
+                  <input type="file" accept="image/*" class="row-image-input sr-only">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                </label>
+                <button type="button" aria-label="Remove sub-question ${label}" class="remove-node-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-status-error hover:bg-status-error-bg transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            `;
+            list.appendChild(row);
+            bindImagePickers(row);
+            bindRemoveButtons(row);
+          });
+        });
+      }
+
+      function bindSub1Buttons(scope) {
+        Array.from(scope.querySelectorAll('.add-sub-btn')).forEach((btn) => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', () => {
+            const root = btn.closest('.theory-root');
+            const list = root && root.querySelector('.sub-level-1');
+            if (!list) return;
+            list.classList.remove('hidden');
+            const idx = list.querySelectorAll('.theory-sub-1').length;
+            const letter = String.fromCharCode(97 + idx);
+            const sub1 = document.createElement('div');
+            sub1.className = 'theory-sub-1 flex flex-col gap-sm';
+            sub1.innerHTML = `
+              <div class="flex items-center gap-sm">
+                <span class="w-6 h-6 rounded bg-navy-tint text-academic-navy font-caption text-caption-strong flex items-center justify-center shrink-0">${letter}</span>
+                <input type="text" aria-label="Sub-question ${letter}" placeholder="Enter sub-question (${letter})..." class="flex-1 min-w-0 h-9 px-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-400 focus:border-academic-navy focus:ring-academic-navy">
+                <div class="flex items-center gap-xxs shrink-0">
+                  <label title="Attach image" class="image-picker-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-academic-navy hover:bg-slate-canvas cursor-pointer transition-colors">
+                    <input type="file" accept="image/*" class="row-image-input sr-only">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                  </label>
+                  <button type="button" class="add-sub2-btn inline-flex items-center gap-xxs h-8 px-xs rounded-md text-slate-600 hover:text-academic-navy hover:bg-slate-canvas font-chip text-chip transition-colors">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">subdirectory_arrow_right</span>
+                    <span data-design-text-token="chip">Sub</span>
+                  </button>
+                  <button type="button" aria-label="Remove sub-question ${letter}" class="remove-node-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-status-error hover:bg-status-error-bg transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                  </button>
+                </div>
+              </div>
+              <div class="sub-level-2 ml-8 pl-md border-l border-slate-border/70 flex flex-col gap-xs hidden"></div>
+            `;
+            list.appendChild(sub1);
+            bindImagePickers(sub1);
+            bindSub2Buttons(sub1);
+            bindRemoveButtons(sub1);
+          });
+        });
+      }
+
+      bindImagePickers(document);
+      bindSub1Buttons(document);
+      bindSub2Buttons(document);
+      bindRemoveButtons(document);
+
+      if (addMoreBtn && container) {
+        addMoreBtn.addEventListener('click', () => {
+          const nextNum = container.querySelectorAll('.theory-root').length + 1;
+          const root = document.createElement('div');
+          root.className = 'theory-root px-lg py-md flex flex-col gap-sm';
+          root.dataset.rootNum = String(nextNum);
+          root.innerHTML = `
+            <div class="flex items-center gap-sm">
+              <span class="w-7 h-7 rounded-md bg-slate-canvas text-slate-700 font-caption text-caption-strong tabular-nums flex items-center justify-center shrink-0">${nextNum}</span>
+              <input type="text" aria-label="Question ${nextNum}" placeholder="Enter main theory question..." class="flex-1 min-w-0 h-9 px-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-400 focus:border-academic-navy focus:ring-academic-navy">
+              <div class="flex items-center gap-xxs shrink-0">
+                <label title="Attach image" class="image-picker-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-400 hover:text-academic-navy hover:bg-slate-canvas cursor-pointer transition-colors">
+                  <input type="file" accept="image/*" class="row-image-input sr-only">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                </label>
+                <button type="button" class="add-sub-btn inline-flex items-center gap-xxs h-8 px-sm rounded-md text-slate-600 hover:text-academic-navy hover:bg-slate-canvas font-chip text-chip transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subdirectory_arrow_right</span>
+                  <span data-design-text-token="chip">Sub</span>
+                </button>
+              </div>
+            </div>
+            <div class="sub-level-1 ml-9 pl-md border-l border-slate-border flex flex-col gap-md hidden"></div>
+          `;
+          container.appendChild(root);
+          bindImagePickers(root);
+          bindSub1Buttons(root);
+        });
+      }
+
+      if (importInput && importLabel) {
+        importInput.addEventListener('change', () => {
+          const file = importInput.files && importInput.files[0];
+          if (file) {
+            importLabel.textContent = file.name;
+          }
+        });
+      }
+    })();
+  </script>
+</body></html>

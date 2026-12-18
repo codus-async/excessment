@@ -1,0 +1,735 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S-16: Users Directory — Cyphersment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4176e6',
+        'on-primary': '#0F0F0F',
+        'primary-tint': '#c0d0ee',
+        'headline-navy': '#152443',
+        'harness-glow': '#254163',
+        'canvas': '#f9f8f8',
+        'surface': '#ffffff',
+        'on-surface': '#1e232c',
+        'sky-haze': '#becfea',
+        'glass': '#ebf2f9',
+        'pill-fill': '#e9eef7',
+        'button-dark': '#17181c',
+        'on-button-dark': '#ffffff',
+        'harness-canvas': '#0a0a0a',
+        'harness-card': '#0f0f0f',
+        'code-surface': '#1d1d1d',
+        'harness-pill': '#1e293a',
+        'ink': '#1e232c',
+        'ink-strong': '#121c31',
+        'ink-muted': '#575757',
+        'ink-soft': '#81858c',
+        'on-dark-muted': '#858585',
+        'hairline': '#eae9e9',
+        'pill-border': '#c3ccd9',
+        'chip-border': '#bac5d6',
+        'academic-navy': '#1E3A8A',
+        'on-academic-navy': '#FFFFFF',
+        'slate-canvas': '#F8FAFC',
+        'slate-border': '#E2E8F0',
+        'slate-900': '#0F172A',
+        'on-slate-900': '#FFFFFF',
+        'slate-600': '#475569',
+        'slate-500': '#64748B',
+        'status-success': '#15803D',
+        'status-success-bg': '#F0FDF4',
+        'status-success-border': '#BBF7D0',
+        'status-error': '#B91C1C',
+        'status-error-bg': '#FEF2F2',
+        'status-error-border': '#FECACA',
+        'status-warning': '#B45309',
+        'status-warning-bg': '#FFFBEB',
+        'status-warning-border': '#FDE68A',
+        'status-warning-dot': '#D97706',
+        'navy-tint': '#EFF6FF',
+        'slate-soft': '#F1F5F9',
+        'slate-border-strong': '#CBD5E1',
+        'focus-ring': '#1E3A8A',
+      },
+      borderRadius: {
+        'none': '0px',
+        'DEFAULT': '8px',
+        'sm': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'chip': '18px',
+        'xl': '24px',
+        'pill': '100px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'form-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+        'card-pad': '36px',
+        'xxl': '48px',
+        'section': '80px',
+        'section-lg': '160px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'heading': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'subtitle': ['"DM Sans"', 'sans-serif'],
+        'question': ['"Inter"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'prompt': ['"DM Sans"', 'sans-serif'],
+        'announcement': ['"DM Sans"', 'sans-serif'],
+        'button': ['"DM Sans"', 'sans-serif'],
+        'nav': ['"DM Sans"', 'sans-serif'],
+        'caption': ['"DM Sans"', 'sans-serif'],
+        'small': ['"DM Sans"', 'sans-serif'],
+        'chip': ['"DM Sans"', 'sans-serif'],
+        'micro': ['"DM Sans"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+        'download': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['50px', { lineHeight: '77.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-mobile': ['32px', { lineHeight: '44px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-harness': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '400' }],
+        'display-harness-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '400' }],
+        'heading-harness': ['36px', { lineHeight: '54px', letterSpacing: '-0.72px', fontWeight: '400' }],
+        'heading-harness-mobile': ['26px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'heading-research': ['40px', { lineHeight: '60px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'heading-research-mobile': ['28px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'heading-news': ['30px', { lineHeight: '45px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'download-title': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'subtitle': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'portal-title': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'card-title': ['20px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'title': ['18px', { lineHeight: '27px', letterSpacing: '-0.18px', fontWeight: '500' }],
+        'question-stem': ['17px', { lineHeight: '27.2px', letterSpacing: '0px', fontWeight: '400' }],
+        'body': ['16px', { lineHeight: '25.6px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'prompt': ['16px', { lineHeight: '22.4px', letterSpacing: '0px', fontWeight: '400' }],
+        'announcement': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'button': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'nav-link': ['15px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-strong': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'small': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '400' }],
+        'chip': ['13px', { lineHeight: '19.5px', letterSpacing: '0px', fontWeight: '500' }],
+        'micro': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'code': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-body': ['14px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'download-button': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;family=Montserrat:wght@400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-slate-canvas text-ink font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Left Navigation Sidebar (220px fixed width) -->
+    <aside class="w-full lg:w-[220px] shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-slate-border lg:min-h-[1024px] flex flex-col py-md lg:py-lg" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <a href="#overview" class="flex items-center gap-sm px-lg pb-lg lg:pb-xl shrink-0" aria-label="Cyphersment Home">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0" aria-hidden="true">
+          <path d="M16 2L28 8.5V23.5L16 30L4 23.5V8.5L16 2Z" fill="#1E3A8A"></path>
+          <path d="M16 5.5L24.8 10.3V21.7L16 26.5L7.2 21.7V10.3L16 5.5Z" stroke="#4176E6" stroke-width="1.25"></path>
+          <path d="M19.5 12.2C18.5 11.4 17.3 11 16 11C13.2 11 11 13.2 11 16C11 18.8 13.2 21 16 21C17.4 21 18.7 20.4 19.6 19.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M15.2 16L17.4 18.2L22.2 13" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span data-design-text-token="body-strong" class="font-question text-body-strong font-semibold text-slate-900 tracking-tight">Cyphersment</span>
+      </a>
+
+      <nav aria-label="Administrator Navigation" class="flex-1 flex flex-row lg:flex-col gap-xxs overflow-x-auto">
+        <a href="#overview" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="caption">Overview</span>
+        </a>
+        <a href="#configurations" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">tune</span>
+          <span data-design-text-token="caption">Configurations</span>
+        </a>
+        <a href="#results" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="caption">Results</span>
+        </a>
+        <a href="#users" aria-current="page" class="flex items-center gap-sm px-lg py-sm bg-academic-navy text-on-academic-navy font-caption text-caption-strong whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">group</span>
+          <span data-design-text-token="caption-strong" class="min-w-0">Users</span>
+        </a>
+        <a href="#audits" class="flex items-center gap-sm px-lg py-sm text-slate-600 hover:text-slate-900 hover:bg-slate-canvas font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap lg:whitespace-normal">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">history</span>
+          <span data-design-text-token="caption">Audits</span>
+        </a>
+      </nav>
+
+      <div class="pt-md px-lg mt-auto shrink-0">
+        <button type="button" class="w-full flex items-center gap-sm py-sm rounded text-slate-600 hover:text-status-error font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">logout</span>
+          <span data-design-text-token="caption">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Content Shell -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- 2. Top Global Context Header Bar -->
+      <header class="min-h-[64px] bg-surface border-b border-slate-border/60 px-md lg:px-xl py-sm flex flex-wrap items-center justify-between gap-md">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
+          <span data-design-text-token="small" class="font-small text-small text-slate-500">Administrator</span>
+          <span class="text-slate-500" aria-hidden="true">/</span>
+          <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Users</span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-lg">
+          <div class="relative flex items-center w-full sm:w-[220px]">
+            <span class="material-symbols-outlined text-[18px] text-slate-500 absolute left-xs pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" aria-label="Search portal" placeholder="Search users or classes..." class="h-9 w-full pl-8 pr-sm border-0 bg-transparent font-caption text-caption text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-0">
+          </div>
+
+          <div class="flex items-center gap-md">
+            <button type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            </button>
+            <div class="flex items-center gap-sm">
+              <div class="w-8 h-8 rounded-full bg-academic-navy text-on-academic-navy flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">ID</div>
+              <div class="flex flex-col leading-tight">
+                <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Mr. Ibrahim Danjuma</span>
+                <span data-design-text-token="small" class="font-small text-small text-slate-500">Vice Principal, Academics</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3. Main Content Canvas -->
+      <main class="flex-1 w-full max-w-[1160px] mx-auto p-md lg:p-xl flex flex-col gap-lg">
+
+        <!-- Page Title & Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-col gap-xxs">
+            <h1 data-design-text-token="portal-title" class="font-download text-portal-title text-slate-900">Users</h1>
+            <p data-design-text-token="small" class="font-small text-small text-slate-600 tabular-nums">2026/2027 • 418 active accounts across Students, Tutors &amp; Administrators</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-sm">
+            <button type="button" class="inline-flex items-center gap-xs h-10 px-md rounded-md border border-slate-border bg-surface text-slate-900 hover:bg-slate-canvas shadow-sm font-button text-button transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px] text-slate-600" aria-hidden="true">upload_file</span>
+              <span data-design-text-token="button">Import CSV</span>
+            </button>
+
+            <button type="button" class="inline-flex items-center gap-xs h-10 px-md rounded-md bg-academic-navy text-on-academic-navy hover:bg-slate-900 shadow-sm font-button text-button transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+              <span data-design-text-token="button">Add User</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clean Users Directory Card -->
+        <section aria-labelledby="users-directory-title" class="w-full bg-surface rounded-md shadow-sm border border-slate-border/60 overflow-hidden flex flex-col">
+
+          <!-- Toolbar: Clean Underline Role Tabs + Search & Status Filter -->
+          <div class="px-lg border-b border-slate-border/60 flex flex-wrap items-center justify-between gap-md">
+            <h2 id="users-directory-title" class="sr-only">Users Directory</h2>
+
+            <div role="tablist" aria-label="Filter users by role" class="flex items-center gap-lg -mb-px">
+              <button type="button" role="tab" aria-selected="true" data-role-tab="all" class="role-tab py-md border-b-2 border-academic-navy text-academic-navy font-caption text-caption-strong transition-colors duration-state-change ease-state-change whitespace-nowrap">All <span class="font-small text-small font-normal text-slate-500 tabular-nums ml-xxs">418</span></button>
+              <button type="button" role="tab" aria-selected="false" data-role-tab="student" class="role-tab py-md border-b-2 border-transparent text-slate-500 hover:text-slate-900 font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap">Students <span class="font-small text-small font-normal text-slate-500 tabular-nums ml-xxs">380</span></button>
+              <button type="button" role="tab" aria-selected="false" data-role-tab="tutor" class="role-tab py-md border-b-2 border-transparent text-slate-500 hover:text-slate-900 font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap">Tutors <span class="font-small text-small font-normal text-slate-500 tabular-nums ml-xxs">32</span></button>
+              <button type="button" role="tab" aria-selected="false" data-role-tab="admin" class="role-tab py-md border-b-2 border-transparent text-slate-500 hover:text-slate-900 font-caption text-caption transition-colors duration-state-change ease-state-change whitespace-nowrap">Admins <span class="font-small text-small font-normal text-slate-500 tabular-nums ml-xxs">6</span></button>
+            </div>
+
+            <div class="py-sm flex flex-wrap items-center gap-sm">
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-[16px] text-slate-500 absolute left-sm pointer-events-none" aria-hidden="true">search</span>
+                <input id="users-search-input" type="search" aria-label="Search users" placeholder="Search name, ID, or email..." class="h-9 w-[230px] pl-8 pr-sm rounded-md border border-slate-border bg-surface font-small text-small text-slate-900 placeholder:text-slate-500 focus:border-academic-navy focus:ring-academic-navy">
+              </div>
+
+              <label for="users-status-filter" class="sr-only">Filter by status</label>
+              <select id="users-status-filter" aria-label="Filter users by status" class="h-9 min-w-[130px] bg-surface border border-slate-border rounded-md pl-sm pr-xl py-xs font-chip text-chip text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer">
+                <option value="all" selected>All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Users Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-border/60 bg-slate-canvas/60 text-slate-600">
+                  <th scope="col" class="py-sm pl-lg pr-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap" data-design-text-token="micro">User</th>
+                  <th scope="col" class="py-sm px-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap" data-design-text-token="micro">ID</th>
+                  <th scope="col" class="py-sm px-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap" data-design-text-token="micro">Role</th>
+                  <th scope="col" class="py-sm px-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap" data-design-text-token="micro">Cohort / Department</th>
+                  <th scope="col" class="py-sm px-sm font-micro text-micro uppercase tracking-wider whitespace-nowrap" data-design-text-token="micro">Status</th>
+                  <th scope="col" class="py-sm pl-sm pr-lg font-micro text-micro uppercase tracking-wider whitespace-nowrap text-right" data-design-text-token="micro">Action</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body" class="divide-y divide-slate-border/60">
+                <tr data-role="student" data-status="active" class="user-row hover:bg-slate-canvas/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-md pl-lg pr-sm whitespace-nowrap">
+                    <div class="flex items-center gap-sm">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBK3aozWTFHqjAIbMuW1uvmmWWgwvpCEf0XM-iQvgKXNTGk7y6WzCscpBx4xGGE3sjgjrBQ0AP8qGihpjIUh0Y9EeKTJ9mv9YXxZkaTTiVrX7kv898NMC2I2SBcjFuB1SBlAEMPLbjCSZH0-V0f9V5K4gtlRqCHtzHZev0Xg816HwXcqQGF6TpEvP-BC_7j6rNDrIgbFg31oG8FkJNrNEnC0IG0LjKgHcTAx5Lh-DtA3mi79DsUjdh961px7Tmv" alt="Tunde Adeyemi" class="w-8 h-8 rounded-full object-cover border border-slate-border shrink-0">
+                      <div class="flex flex-col leading-tight">
+                        <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Tunde Adeyemi</span>
+                        <span data-design-text-token="small" class="font-small text-small text-slate-500">tunde.adeyemi@cyphersment.edu</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-md px-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STU-2026-042</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas border border-slate-border/60 text-slate-700 font-micro text-micro" data-design-text-token="micro">Student</span></td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 whitespace-nowrap" data-design-text-token="small">Year 2 • Science A</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Active</span></td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <div class="relative inline-block text-left">
+                      <button type="button" aria-label="Actions for Tunde Adeyemi" aria-expanded="true" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md bg-slate-canvas text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                      </button>
+                      <div role="menu" aria-label="User actions" class="row-menu-dropdown absolute right-0 top-full mt-xs w-[180px] bg-surface rounded-md shadow-xl border border-slate-border/60 z-30 py-xs text-left overflow-hidden">
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">person</span>
+                          <span data-design-text-token="caption">View Profile</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">edit</span>
+                          <span data-design-text-token="caption">Edit Details</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">lock_reset</span>
+                          <span data-design-text-token="caption">Reset Password</span>
+                        </button>
+                        <div class="my-xs border-t border-slate-border/60"></div>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-status-error hover:bg-status-error-bg/40 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">block</span>
+                          <span data-design-text-token="caption">Deactivate</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-role="tutor" data-status="active" class="user-row hover:bg-slate-canvas/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-md pl-lg pr-sm whitespace-nowrap">
+                    <div class="flex items-center gap-sm">
+                      <div class="w-8 h-8 rounded-full bg-navy-tint text-academic-navy flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">CO</div>
+                      <div class="flex flex-col leading-tight">
+                        <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Mrs. Chidinma Okafor</span>
+                        <span data-design-text-token="small" class="font-small text-small text-slate-500">c.okafor@cyphersment.edu</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-md px-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">TUT-2026-014</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-navy-tint text-academic-navy font-micro text-micro" data-design-text-token="micro">Tutor</span></td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 whitespace-nowrap" data-design-text-token="small">Physics &amp; Robotics</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Active</span></td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <div class="relative inline-block text-left">
+                      <button type="button" aria-label="Actions for Mrs. Chidinma Okafor" aria-expanded="false" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                      </button>
+                      <div role="menu" aria-label="User actions" class="row-menu-dropdown hidden absolute right-0 top-full mt-xs w-[180px] bg-surface rounded-md shadow-xl border border-slate-border/60 z-30 py-xs text-left overflow-hidden">
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">person</span>
+                          <span data-design-text-token="caption">View Profile</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">edit</span>
+                          <span data-design-text-token="caption">Edit Details</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">lock_reset</span>
+                          <span data-design-text-token="caption">Reset Password</span>
+                        </button>
+                        <div class="my-xs border-t border-slate-border/60"></div>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-status-error hover:bg-status-error-bg/40 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">block</span>
+                          <span data-design-text-token="caption">Deactivate</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-role="admin" data-status="active" class="user-row hover:bg-slate-canvas/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-md pl-lg pr-sm whitespace-nowrap">
+                    <div class="flex items-center gap-sm">
+                      <div class="w-8 h-8 rounded-full bg-academic-navy text-on-academic-navy flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">ID</div>
+                      <div class="flex flex-col leading-tight">
+                        <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Mr. Ibrahim Danjuma</span>
+                        <span data-design-text-token="small" class="font-small text-small text-slate-500">i.danjuma@cyphersment.edu</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-md px-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">ADM-2026-001</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-academic-navy text-on-academic-navy font-micro text-micro" data-design-text-token="micro">Administrator</span></td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 whitespace-nowrap" data-design-text-token="small">Academic Governance</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Active</span></td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <div class="relative inline-block text-left">
+                      <button type="button" aria-label="Actions for Mr. Ibrahim Danjuma" aria-expanded="false" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                      </button>
+                      <div role="menu" aria-label="User actions" class="row-menu-dropdown hidden absolute right-0 top-full mt-xs w-[180px] bg-surface rounded-md shadow-xl border border-slate-border/60 z-30 py-xs text-left overflow-hidden">
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">person</span>
+                          <span data-design-text-token="caption">View Profile</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">edit</span>
+                          <span data-design-text-token="caption">Edit Details</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">lock_reset</span>
+                          <span data-design-text-token="caption">Reset Password</span>
+                        </button>
+                        <div class="my-xs border-t border-slate-border/60"></div>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-status-error hover:bg-status-error-bg/40 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">block</span>
+                          <span data-design-text-token="caption">Deactivate</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-role="student" data-status="active" class="user-row hover:bg-slate-canvas/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-md pl-lg pr-sm whitespace-nowrap">
+                    <div class="flex items-center gap-sm">
+                      <div class="w-8 h-8 rounded-full bg-slate-canvas border border-slate-border text-slate-700 flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">AZ</div>
+                      <div class="flex flex-col leading-tight">
+                        <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Amina Zailani</span>
+                        <span data-design-text-token="small" class="font-small text-small text-slate-500">amina.zailani@cyphersment.edu</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-md px-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STU-2026-019</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas border border-slate-border/60 text-slate-700 font-micro text-micro" data-design-text-token="micro">Student</span></td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 whitespace-nowrap" data-design-text-token="small">Year 1 • Science B</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Active</span></td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <div class="relative inline-block text-left">
+                      <button type="button" aria-label="Actions for Amina Zailani" aria-expanded="false" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                      </button>
+                      <div role="menu" aria-label="User actions" class="row-menu-dropdown hidden absolute right-0 top-full mt-xs w-[180px] bg-surface rounded-md shadow-xl border border-slate-border/60 z-30 py-xs text-left overflow-hidden">
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">person</span>
+                          <span data-design-text-token="caption">View Profile</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">edit</span>
+                          <span data-design-text-token="caption">Edit Details</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">lock_reset</span>
+                          <span data-design-text-token="caption">Reset Password</span>
+                        </button>
+                        <div class="my-xs border-t border-slate-border/60"></div>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-status-error hover:bg-status-error-bg/40 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">block</span>
+                          <span data-design-text-token="caption">Deactivate</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-role="tutor" data-status="active" class="user-row hover:bg-slate-canvas/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-md pl-lg pr-sm whitespace-nowrap">
+                    <div class="flex items-center gap-sm">
+                      <div class="w-8 h-8 rounded-full bg-navy-tint text-academic-navy flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">KA</div>
+                      <div class="flex flex-col leading-tight">
+                        <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Mr. Kunle Adebayo</span>
+                        <span data-design-text-token="small" class="font-small text-small text-slate-500">k.adebayo@cyphersment.edu</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-md px-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">TUT-2026-008</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-navy-tint text-academic-navy font-micro text-micro" data-design-text-token="micro">Tutor</span></td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 whitespace-nowrap" data-design-text-token="small">Mathematics &amp; Further Maths</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Active</span></td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <div class="relative inline-block text-left">
+                      <button type="button" aria-label="Actions for Mr. Kunle Adebayo" aria-expanded="false" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                      </button>
+                      <div role="menu" aria-label="User actions" class="row-menu-dropdown hidden absolute right-0 top-full mt-xs w-[180px] bg-surface rounded-md shadow-xl border border-slate-border/60 z-30 py-xs text-left overflow-hidden">
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">person</span>
+                          <span data-design-text-token="caption">View Profile</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">edit</span>
+                          <span data-design-text-token="caption">Edit Details</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">lock_reset</span>
+                          <span data-design-text-token="caption">Reset Password</span>
+                        </button>
+                        <div class="my-xs border-t border-slate-border/60"></div>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-status-error hover:bg-status-error-bg/40 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">block</span>
+                          <span data-design-text-token="caption">Deactivate</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-role="student" data-status="active" class="user-row hover:bg-slate-canvas/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-md pl-lg pr-sm whitespace-nowrap">
+                    <div class="flex items-center gap-sm">
+                      <div class="w-8 h-8 rounded-full bg-slate-canvas border border-slate-border text-slate-700 flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">CE</div>
+                      <div class="flex flex-col leading-tight">
+                        <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Chisom Eze</span>
+                        <span data-design-text-token="small" class="font-small text-small text-slate-500">chisom.eze@cyphersment.edu</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-md px-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STU-2026-108</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas border border-slate-border/60 text-slate-700 font-micro text-micro" data-design-text-token="micro">Student</span></td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 whitespace-nowrap" data-design-text-token="small">Year 2 • Science A</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Active</span></td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <div class="relative inline-block text-left">
+                      <button type="button" aria-label="Actions for Chisom Eze" aria-expanded="false" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                      </button>
+                      <div role="menu" aria-label="User actions" class="row-menu-dropdown hidden absolute right-0 top-full mt-xs w-[180px] bg-surface rounded-md shadow-xl border border-slate-border/60 z-30 py-xs text-left overflow-hidden">
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">person</span>
+                          <span data-design-text-token="caption">View Profile</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">edit</span>
+                          <span data-design-text-token="caption">Edit Details</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">lock_reset</span>
+                          <span data-design-text-token="caption">Reset Password</span>
+                        </button>
+                        <div class="my-xs border-t border-slate-border/60"></div>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-status-error hover:bg-status-error-bg/40 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">block</span>
+                          <span data-design-text-token="caption">Deactivate</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-role="tutor" data-status="inactive" class="user-row hover:bg-slate-canvas/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-md pl-lg pr-sm whitespace-nowrap">
+                    <div class="flex items-center gap-sm">
+                      <div class="w-8 h-8 rounded-full bg-slate-canvas border border-slate-border text-slate-500 flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">FO</div>
+                      <div class="flex flex-col leading-tight">
+                        <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Ms. Funke Ogunleye</span>
+                        <span data-design-text-token="small" class="font-small text-small text-slate-500">f.ogunleye@cyphersment.edu</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-md px-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">TUT-2025-021</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-navy-tint text-academic-navy font-micro text-micro" data-design-text-token="micro">Tutor</span></td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 whitespace-nowrap" data-design-text-token="small">English Language</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas text-slate-600 font-micro text-micro" data-design-text-token="micro">Inactive</span></td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <div class="relative inline-block text-left">
+                      <button type="button" aria-label="Actions for Ms. Funke Ogunleye" aria-expanded="false" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                      </button>
+                      <div role="menu" aria-label="User actions" class="row-menu-dropdown hidden absolute right-0 top-full mt-xs w-[180px] bg-surface rounded-md shadow-xl border border-slate-border/60 z-30 py-xs text-left overflow-hidden">
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">person</span>
+                          <span data-design-text-token="caption">View Profile</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">edit</span>
+                          <span data-design-text-token="caption">Edit Details</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">lock_reset</span>
+                          <span data-design-text-token="caption">Reset Password</span>
+                        </button>
+                        <div class="my-xs border-t border-slate-border/60"></div>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-status-success hover:bg-status-success-bg/40 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">check_circle</span>
+                          <span data-design-text-token="caption">Reactivate</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-role="student" data-status="active" class="user-row hover:bg-slate-canvas/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-md pl-lg pr-sm whitespace-nowrap">
+                    <div class="flex items-center gap-sm">
+                      <div class="w-8 h-8 rounded-full bg-slate-canvas border border-slate-border text-slate-700 flex items-center justify-center font-caption text-caption-strong shrink-0" aria-hidden="true">BM</div>
+                      <div class="flex flex-col leading-tight">
+                        <span data-design-text-token="caption-strong" class="font-caption text-caption-strong text-slate-900">Bello Musa</span>
+                        <span data-design-text-token="small" class="font-small text-small text-slate-500">bello.musa@cyphersment.edu</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-md px-sm font-code text-code text-slate-600 tabular-nums whitespace-nowrap" data-design-text-token="code">STU-2026-077</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-slate-canvas border border-slate-border/60 text-slate-700 font-micro text-micro" data-design-text-token="micro">Student</span></td>
+                  <td class="py-md px-sm font-small text-small text-slate-600 whitespace-nowrap" data-design-text-token="small">Year 1 • Science A</td>
+                  <td class="py-md px-sm whitespace-nowrap"><span class="inline-flex items-center px-sm py-xxs rounded-pill bg-status-success-bg text-status-success font-micro text-micro" data-design-text-token="micro">Active</span></td>
+                  <td class="py-md pl-sm pr-lg text-right whitespace-nowrap">
+                    <div class="relative inline-block text-left">
+                      <button type="button" aria-label="Actions for Bello Musa" aria-expanded="false" class="row-menu-btn inline-flex items-center justify-center w-8 h-8 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-canvas transition-colors duration-state-change ease-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                      </button>
+                      <div role="menu" aria-label="User actions" class="row-menu-dropdown hidden absolute right-0 top-full mt-xs w-[180px] bg-surface rounded-md shadow-xl border border-slate-border/60 z-30 py-xs text-left overflow-hidden">
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">person</span>
+                          <span data-design-text-token="caption">View Profile</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">edit</span>
+                          <span data-design-text-token="caption">Edit Details</span>
+                        </button>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-slate-700 hover:bg-slate-canvas hover:text-slate-900 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] text-slate-500 shrink-0" aria-hidden="true">lock_reset</span>
+                          <span data-design-text-token="caption">Reset Password</span>
+                        </button>
+                        <div class="my-xs border-t border-slate-border/60"></div>
+                        <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-md py-xs font-caption text-caption text-status-error hover:bg-status-error-bg/40 transition-colors">
+                          <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">block</span>
+                          <span data-design-text-token="caption">Deactivate</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Footer -->
+          <div class="px-lg py-md border-t border-slate-border/60 bg-slate-canvas/40 flex flex-wrap items-center justify-between gap-md">
+            <span id="users-count-label" data-design-text-token="small" class="font-small text-small text-slate-600 tabular-nums">Showing 1–8 of 418 users</span>
+            <div class="flex items-center gap-xs">
+              <button type="button" disabled class="h-8 px-sm rounded border border-slate-border bg-surface text-slate-400 font-chip text-chip cursor-not-allowed">Previous</button>
+              <button type="button" class="h-8 px-sm rounded border border-slate-border bg-surface text-slate-700 hover:bg-slate-canvas font-chip text-chip transition-colors duration-state-change ease-state-change">Next</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var activeRole = 'all';
+      var roleTabs = document.querySelectorAll('.role-tab');
+      var searchInput = document.getElementById('users-search-input');
+      var statusFilter = document.getElementById('users-status-filter');
+      var rows = document.querySelectorAll('.user-row');
+      var countLabel = document.getElementById('users-count-label');
+
+      function filterRows() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var status = statusFilter.value;
+        var visible = 0;
+
+        rows.forEach(function (row) {
+          var matchesRole = activeRole === 'all' || row.getAttribute('data-role') === activeRole;
+          var matchesStatus = status === 'all' || row.getAttribute('data-status') === status;
+          var matchesSearch = !q || row.textContent.toLowerCase().indexOf(q) !== -1;
+          var show = matchesRole && matchesStatus && matchesSearch;
+          row.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+
+        countLabel.textContent = 'Showing ' + visible + ' matching users';
+      }
+
+      roleTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeRole = tab.getAttribute('data-role-tab');
+          roleTabs.forEach(function (t) {
+            var isSelected = t === tab;
+            t.setAttribute('aria-selected', String(isSelected));
+            t.classList.toggle('border-academic-navy', isSelected);
+            t.classList.toggle('text-academic-navy', isSelected);
+            t.classList.toggle('text-caption-strong', isSelected);
+            t.classList.toggle('border-transparent', !isSelected);
+            t.classList.toggle('text-slate-500', !isSelected);
+            t.classList.toggle('text-caption', !isSelected);
+          });
+          filterRows();
+        });
+      });
+
+      searchInput.addEventListener('input', filterRows);
+      statusFilter.addEventListener('change', filterRows);
+
+      function closeAllMenus(except) {
+        document.querySelectorAll('.row-menu-dropdown').forEach(function (menu) {
+          if (menu !== except) {
+            menu.classList.add('hidden');
+            var btn = menu.parentElement.querySelector('.row-menu-btn');
+            if (btn) {
+              btn.setAttribute('aria-expanded', 'false');
+              btn.classList.remove('bg-slate-canvas', 'text-slate-900');
+              btn.classList.add('text-slate-500');
+            }
+          }
+        });
+      }
+
+      document.querySelectorAll('.row-menu-btn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var menu = btn.parentElement.querySelector('.row-menu-dropdown');
+          var willOpen = menu.classList.contains('hidden');
+          closeAllMenus(willOpen ? menu : null);
+          menu.classList.toggle('hidden', !willOpen);
+          btn.setAttribute('aria-expanded', String(willOpen));
+          btn.classList.toggle('bg-slate-canvas', willOpen);
+          btn.classList.toggle('text-slate-900', willOpen);
+          btn.classList.toggle('text-slate-500', !willOpen);
+        });
+      });
+
+      document.addEventListener('click', function () {
+        closeAllMenus(null);
+      });
+    })();
+  </script>
+
+</body></html>
