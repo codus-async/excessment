@@ -1,11 +1,10 @@
+import { ACCESS_TOKEN_STORAGE_KEY } from "./access-token";
 import type {
   AuthRole,
   AuthService,
   AuthUser,
 } from "./auth-types";
 import { AUTH_API_URL } from "./auth-api-url";
-
-const ACCESS_TOKEN_STORAGE_KEY = "excessment.auth.access-token.v1";
 
 type BackendRole = "student" | "tutor" | "admin";
 
