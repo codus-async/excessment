@@ -1,11 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export function PassageEditor() {
+type Props = {
+  content: string;
+  onChange: (content: string) => void;
+};
+
+export function PassageEditor({ content, onChange }: Props) {
   const passageRef = useRef<HTMLDivElement>(null);
-  const gapCount = useRef(3);
+  const gapCount = useRef(0);
   const [passageType, setPassageType] = useState("register");
+
+  useEffect(() => {
+    gapCount.current = (content.match(/\[\d+\]/g) ?? []).length;
+  }, [content]);
 
   function insertGap() {
     const passage = passageRef.current;
@@ -17,6 +26,7 @@ export function PassageEditor() {
       "ml-1 rounded bg-navy-tint px-xs py-xxs font-code text-micro tabular-nums text-academic-navy";
     badge.textContent = `[${gapCount.current}]`;
     passage.append(document.createTextNode(" "), badge);
+    onChange(passage.innerText);
   }
 
   return (
@@ -69,21 +79,10 @@ export function PassageEditor() {
           suppressContentEditableWarning
           role="textbox"
           aria-label="Shared passage text"
+          onInput={(event) => onChange(event.currentTarget.innerText)}
           className="min-h-[72px] rounded-md border border-slate-border bg-surface p-sm font-small leading-relaxed text-slate-900 focus:border-academic-navy focus:outline-none focus:ring-1 focus:ring-academic-navy"
         >
-          Before the planting season begins, the{" "}
-          <span className="rounded bg-navy-tint px-xs py-xxs font-code text-micro tabular-nums text-academic-navy">
-            [1]
-          </span>{" "}
-          inspects the soil moisture and clears the irrigation{" "}
-          <span className="rounded bg-navy-tint px-xs py-xxs font-code text-micro tabular-nums text-academic-navy">
-            [2]
-          </span>{" "}
-          to prevent waterlogging during heavy{" "}
-          <span className="rounded bg-navy-tint px-xs py-xxs font-code text-micro tabular-nums text-academic-navy">
-            [3]
-          </span>
-          .
+          {content}
         </div>
       </div>
     </>

@@ -34,11 +34,29 @@ export const createTest = asyncHandler(async (req: Request, res: Response) => {
   res.status(201).json({ test });
 });
 
-export const getTest = asyncHandler(async (req: Request, res: Response) => {
-  const testId = String(req.params.testId);
-  const test = await testService.getTestBundle(requireActor(req), testId);
-  res.json({ test });
-});
+export const getDesignTest = asyncHandler(
+  async (req: Request, res: Response) => {
+    const testId = String(req.params.testId);
+    const test = await testService.getTestBundle(
+      requireActor(req),
+      testId,
+      "design",
+    );
+    res.json({ test });
+  },
+);
+
+export const getClassTest = asyncHandler(
+  async (req: Request, res: Response) => {
+    const testId = String(req.params.testId);
+    const test = await testService.getTestBundle(
+      requireActor(req),
+      testId,
+      "class",
+    );
+    res.json({ test });
+  },
+);
 
 export const updateTest = asyncHandler(async (req: Request, res: Response) => {
   const testId = String(req.params.testId);
@@ -47,17 +65,68 @@ export const updateTest = asyncHandler(async (req: Request, res: Response) => {
   res.json({ test });
 });
 
+export const updateClassTest = asyncHandler(
+  async (req: Request, res: Response) => {
+    const testId = String(req.params.testId);
+    const input = parseUpdateTestInput(req.body ?? {});
+    const test = await testService.updateClassTest(
+      requireActor(req),
+      testId,
+      input,
+    );
+    res.json({ test });
+  },
+);
+
 export const deleteTest = asyncHandler(async (req: Request, res: Response) => {
   const testId = String(req.params.testId);
   await testService.deleteTest(requireActor(req), testId);
   res.status(204).end();
 });
 
+export const deleteClassTest = asyncHandler(
+  async (req: Request, res: Response) => {
+    const testId = String(req.params.testId);
+    await testService.deleteClassTest(requireActor(req), testId);
+    res.status(204).end();
+  },
+);
+
 export const submitTest = asyncHandler(async (req: Request, res: Response) => {
   const testId = String(req.params.testId);
   const test = await testService.submitTest(requireActor(req), testId);
   res.json({ test });
 });
+
+export const duplicateDesignTest = asyncHandler(
+  async (req: Request, res: Response) => {
+    const testId = String(req.params.testId);
+    const test = await testService.duplicateDesignTest(
+      requireActor(req),
+      testId,
+    );
+    res.status(201).json({ test });
+  },
+);
+
+export const duplicateClassTest = asyncHandler(
+  async (req: Request, res: Response) => {
+    const testId = String(req.params.testId);
+    const test = await testService.duplicateClassTest(
+      requireActor(req),
+      testId,
+    );
+    res.status(201).json({ test });
+  },
+);
+
+export const submitClassTest = asyncHandler(
+  async (req: Request, res: Response) => {
+    const testId = String(req.params.testId);
+    const test = await testService.submitClassTest(requireActor(req), testId);
+    res.json({ test });
+  },
+);
 
 export const replaceQuestions = asyncHandler(
   async (req: Request, res: Response) => {
@@ -66,6 +135,20 @@ export const replaceQuestions = asyncHandler(
       requireActor(req),
       testId,
       req.body ?? {},
+      "design",
+    );
+    res.json({ test });
+  },
+);
+
+export const replaceClassQuestions = asyncHandler(
+  async (req: Request, res: Response) => {
+    const testId = String(req.params.testId);
+    const test = await questionService.replaceQuestions(
+      requireActor(req),
+      testId,
+      req.body ?? {},
+      "class",
     );
     res.json({ test });
   },
@@ -78,6 +161,20 @@ export const replacePassages = asyncHandler(
       requireActor(req),
       testId,
       req.body ?? {},
+      "design",
+    );
+    res.json({ test });
+  },
+);
+
+export const replaceClassPassages = asyncHandler(
+  async (req: Request, res: Response) => {
+    const testId = String(req.params.testId);
+    const test = await questionService.replacePassages(
+      requireActor(req),
+      testId,
+      req.body ?? {},
+      "class",
     );
     res.json({ test });
   },

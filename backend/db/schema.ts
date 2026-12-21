@@ -1,4 +1,5 @@
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -83,6 +84,10 @@ export const testStatuses = [
 export type TestStatus = (typeof testStatuses)[number];
 export const testStatusEnum = pgEnum("test_status", testStatuses);
 
+export const testKinds = ["design", "class"] as const;
+export type TestKind = (typeof testKinds)[number];
+export const testKindEnum = pgEnum("test_kind", testKinds);
+
 export const questionModes = ["standard", "gap", "rich"] as const;
 export type QuestionMode = (typeof questionModes)[number];
 export const questionModeEnum = pgEnum("question_mode", questionModes);
@@ -134,7 +139,12 @@ export const tests = pgTable(
     term: integer("term").notNull().default(1),
     week: varchar("week", { length: 40 }).notNull(),
     type: testTypeEnum("type").notNull(),
+    kind: testKindEnum("kind").notNull().default("class"),
     status: testStatusEnum("status").notNull().default("draft"),
+    sourceDesignTestId: uuid("source_design_test_id").references(
+      (): AnyPgColumn => tests.id,
+      { onDelete: "set null" },
+    ),
     createdById: uuid("created_by_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -159,6 +169,8 @@ export const tests = pgTable(
     index("tests_class_term_idx").on(table.classId, table.term),
     index("tests_subject_idx").on(table.subjectId),
     index("tests_status_idx").on(table.status),
+    index("tests_kind_idx").on(table.kind),
+    index("tests_source_design_idx").on(table.sourceDesignTestId),
   ],
 );
 

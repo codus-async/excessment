@@ -1,20 +1,25 @@
-import { notFound } from "next/navigation";
 import { EditTestScreen } from "../../_components/edit-test-screen";
-import { tutorTests } from "../../_data";
 
 type Props = {
   params: Promise<{ testId: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-export function generateStaticParams() {
-  return tutorTests.map((test) => ({ testId: test.id }));
-}
-
-export default async function EditTestPage({ params }: Props) {
+export default async function EditTestPage({ params, searchParams }: Props) {
   const { testId } = await params;
-  const test = tutorTests.find((item) => item.id === testId);
+  const query = await searchParams;
+  const idsParam = query.ids;
+  const rawIds = Array.isArray(idsParam) ? idsParam[0] : idsParam;
+  const selectedIds = rawIds
+    ?.split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
 
-  if (!test) notFound();
-
-  return <EditTestScreen test={test} />;
+  return (
+    <EditTestScreen
+      key={`${testId}-${selectedIds?.join(",") ?? ""}`}
+      testId={testId}
+      selectedIds={selectedIds && selectedIds.length > 1 ? selectedIds : undefined}
+    />
+  );
 }

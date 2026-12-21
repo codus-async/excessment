@@ -61,6 +61,27 @@ only a navigation aid; the backend must continue enforcing authorization for
 protected data and operations. For stronger browser security, move token
 handling to server-managed HttpOnly cookies.
 
+## Tutor test API
+
+Tutor test design and management use the typed service in
+`src/lib/tests/test-service.ts` and the backend `/api/tutor/design/tests`
+(question bank) and `/api/tutor/tests` (class tests) routes. The Design page is
+an independent reusable question bank: editing or deleting a design test never
+changes existing class tests, and submitting a design test creates a separate
+class-test snapshot with its own approval and assignment lifecycle. The Tests
+page lists class tests for the selected class and term, including rejected tests
+returned to draft. Draft creation resolves subject and class IDs from the
+backend reference endpoints; question bundles, objective CSV imports, settings,
+class-test submission, and assignment are sent to the backend. The test
+settings screen reads the persisted question bundle and does not expose answer
+keys. Question images are uploaded through `POST /api/uploads/images` and stored
+under the backend uploads directory.
+
+The backend does not currently provide theory-document import or student
+attempt, answer-saving, and submission endpoints. Theory questions must be
+entered in the builder, and the student examination flow described below still
+uses the mock Route Handlers until those backend endpoints exist.
+
 ## Examination API
 
 The student assessment lobby and exam runner use typed requests from

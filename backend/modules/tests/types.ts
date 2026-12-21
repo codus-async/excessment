@@ -1,12 +1,13 @@
 import type {
   QuestionMode,
   Test,
+  TestKind,
   TestSettings,
   TestStatus,
   TestType,
 } from "../../db/schema";
 
-export type { QuestionMode, TestSettings, TestStatus, TestType };
+export type { QuestionMode, TestKind, TestSettings, TestStatus, TestType };
 
 export interface PassageInput {
   title: string;
@@ -167,7 +168,9 @@ export interface TestDto {
   term: number;
   week: string;
   type: TestType;
+  kind: TestKind;
   status: TestStatus;
+  sourceDesignTestId: string | null;
   createdById: string;
   questionCount: number;
   timeLimitSeconds: number;

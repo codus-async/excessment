@@ -1,10 +1,24 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  initialEditTestQuestions,
-  type EditTestQuestion,
-} from "./edit-test-questions-data";
+
+export type EditTestQuestion = {
+  id: string;
+  mode: "standard" | "gap" | "rich";
+  prompt: string;
+  gapPrompt: string;
+  underlineText: string;
+  imageUrl: string;
+  marks: number;
+  options: string[];
+  correctIndex: number;
+};
+
+type Props = {
+  questions: EditTestQuestion[];
+  onChange: (questions: EditTestQuestion[]) => void;
+  readOnly?: boolean;
+};
 
 const pageSize = 6;
 
@@ -15,8 +29,11 @@ function moveItem<T>(items: T[], from: number, to: number) {
   return next;
 }
 
-export function EditTestQuestionsCard() {
-  const [questions, setQuestions] = useState(initialEditTestQuestions);
+export function EditTestQuestionsCard({
+  questions,
+  onChange,
+  readOnly = false,
+}: Props) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [showAnswers, setShowAnswers] = useState(true);
   const [layout, setLayout] = useState<"list" | "grid">("list");
@@ -25,12 +42,13 @@ export function EditTestQuestionsCard() {
   const [reordering, setReordering] = useState(false);
 
   const totalPages = Math.max(1, Math.ceil(questions.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
   const visibleQuestions = useMemo(
-    () => questions.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    [currentPage, questions],
+    () => questions.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [questions, safePage],
   );
-  const firstQuestion = (currentPage - 1) * pageSize + 1;
-  const lastQuestion = Math.min(currentPage * pageSize, questions.length);
+  const firstQuestion = (safePage - 1) * pageSize + 1;
+  const lastQuestion = Math.min(safePage * pageSize, questions.length);
   const allVisibleSelected =
     visibleQuestions.length > 0 &&
     visibleQuestions.every((question) => selectedIds.has(question.id));
@@ -46,11 +64,18 @@ export function EditTestQuestionsCard() {
     });
   }
 
+  function updateQuestions(
+    updater: (current: EditTestQuestion[]) => EditTestQuestion[],
+  ) {
+    if (readOnly) return;
+    onChange(updater(questions));
+  }
+
   function updateQuestion(
     questionId: string,
     update: (question: EditTestQuestion) => EditTestQuestion,
   ) {
-    setQuestions((current) =>
+    updateQuestions((current) =>
       current.map((question) =>
         question.id === questionId ? update(question) : question,
       ),
@@ -58,7 +83,7 @@ export function EditTestQuestionsCard() {
   }
 
   function shuffleQuestions() {
-    setQuestions((current) => {
+    updateQuestions((current) => {
       const shuffled = [...current];
       for (let index = shuffled.length - 1; index > 0; index -= 1) {
         const target = Math.floor(Math.random() * (index + 1));
@@ -74,11 +99,16 @@ export function EditTestQuestionsCard() {
 
   function addQuestion() {
     const id = `q-${Date.now()}`;
-    setQuestions((current) => [
+    updateQuestions((current) => [
       ...current,
       {
         id,
+        mode: "standard",
         prompt: "New question",
+        gapPrompt: "",
+        underlineText: "",
+        imageUrl: "",
+        marks: 1,
         options: ["Option A", "Option B", "Option C", "Option D"],
         correctIndex: 0,
       },
@@ -95,7 +125,7 @@ export function EditTestQuestionsCard() {
   function changeQuestionOrder(index: number, offset: number) {
     const nextIndex = index + offset;
     if (nextIndex < 0 || nextIndex >= questions.length) return;
-    setQuestions((current) => moveItem(current, index, nextIndex));
+    updateQuestions((current) => moveItem(current, index, nextIndex));
   }
 
   return (
@@ -207,7 +237,8 @@ export function EditTestQuestionsCard() {
           <button
             type="button"
             onClick={shuffleQuestions}
-            className="inline-flex h-8 items-center gap-xxs rounded-md border border-slate-border bg-surface px-sm font-chip text-chip text-slate-700 transition-colors hover:border-academic-navy/50 hover:text-academic-navy"
+            disabled={readOnly}
+            className="inline-flex h-8 items-center gap-xxs rounded-md border border-slate-border bg-surface px-sm font-chip text-chip text-slate-700 transition-colors hover:border-academic-navy/50 hover:text-academic-navy disabled:pointer-events-none disabled:opacity-50"
           >
             <span aria-hidden="true">⤨</span>
             <span>Shuffle</span>
@@ -215,8 +246,9 @@ export function EditTestQuestionsCard() {
           <button
             type="button"
             aria-pressed={reordering}
+            disabled={readOnly}
             onClick={() => setReordering((value) => !value)}
-            className="inline-flex h-8 items-center gap-xxs rounded-md border border-slate-border bg-surface px-sm font-chip text-chip text-slate-700 transition-colors hover:border-academic-navy/50 hover:text-academic-navy"
+            className="inline-flex h-8 items-center gap-xxs rounded-md border border-slate-border bg-surface px-sm font-chip text-chip text-slate-700 transition-colors hover:border-academic-navy/50 hover:text-academic-navy disabled:pointer-events-none disabled:opacity-50"
           >
             <span aria-hidden="true">↕</span>
             <span>{reordering ? "Done reordering" : "Reorder"}</span>
@@ -234,7 +266,8 @@ export function EditTestQuestionsCard() {
         <button
           type="button"
           onClick={addQuestion}
-          className="inline-flex h-8 items-center gap-xxs rounded-md bg-navy-tint px-md font-chip text-chip text-academic-navy transition-colors hover:bg-academic-navy hover:text-on-academic-navy"
+          disabled={readOnly}
+          className="inline-flex h-8 items-center gap-xxs rounded-md bg-navy-tint px-md font-chip text-chip text-academic-navy transition-colors hover:bg-academic-navy hover:text-on-academic-navy disabled:pointer-events-none disabled:opacity-50"
         >
           <span aria-hidden="true">+</span>
           <span>Insert Question</span>
@@ -248,8 +281,8 @@ export function EditTestQuestionsCard() {
         ].join(" ")}
       >
         {visibleQuestions.map((question, visibleIndex) => {
-          const questionIndex = (currentPage - 1) * pageSize + visibleIndex;
-          const isEditing = editingId === question.id;
+          const questionIndex = (safePage - 1) * pageSize + visibleIndex;
+          const isEditing = !readOnly && editingId === question.id;
 
           return (
             <article
@@ -290,12 +323,16 @@ export function EditTestQuestionsCard() {
                     />
                   ) : (
                     <p className="font-caption text-caption-strong text-slate-900">
-                      {question.prompt}
+                      {question.prompt || (
+                        <span className="italic text-slate-400">
+                          Untitled question
+                        </span>
+                      )}
                     </p>
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-xxs">
-                  {reordering ? (
+                  {reordering && !readOnly ? (
                     <>
                       <button
                         type="button"
@@ -317,47 +354,49 @@ export function EditTestQuestionsCard() {
                       </button>
                     </>
                   ) : null}
-                  <button
-                    type="button"
-                    aria-label={`${isEditing ? "Finish editing" : "Edit"} Question ${questionIndex + 1}`}
-                    title={isEditing ? "Finish editing" : "Edit Question"}
-                    onClick={() =>
-                      setEditingId(isEditing ? null : question.id)
-                    }
-                    className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-canvas hover:text-academic-navy"
-                  >
-                    {isEditing ? (
-                      <svg
-                        aria-hidden="true"
-                        className="h-4 w-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          d="m5 12 4 4L19 6"
-                          stroke="currentColor"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                        />
-                      </svg>
-                    ) : (
-                      <svg
-                        aria-hidden="true"
-                        className="h-4 w-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          d="m14 5 5 5M4 20l4-.8L20 7.2 16.8 4 4.8 16 4 20Z"
-                          stroke="currentColor"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="1.8"
-                        />
-                      </svg>
-                    )}
-                  </button>
+                  {!readOnly ? (
+                    <button
+                      type="button"
+                      aria-label={`${isEditing ? "Finish editing" : "Edit"} Question ${questionIndex + 1}`}
+                      title={isEditing ? "Finish editing" : "Edit Question"}
+                      onClick={() =>
+                        setEditingId(isEditing ? null : question.id)
+                      }
+                      className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-canvas hover:text-academic-navy"
+                    >
+                      {isEditing ? (
+                        <svg
+                          aria-hidden="true"
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="m5 12 4 4L19 6"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                          />
+                        </svg>
+                      ) : (
+                        <svg
+                          aria-hidden="true"
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="m14 5 5 5M4 20l4-.8L20 7.2 16.8 4 4.8 16 4 20Z"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="1.8"
+                          />
+                        </svg>
+                      )}
+                    </button>
+                  ) : null}
                 </div>
               </div>
 
@@ -446,8 +485,9 @@ export function EditTestQuestionsCard() {
 
       <div className="flex flex-wrap items-center justify-between gap-sm border-t border-slate-border/60 pt-md">
         <p className="font-small text-small tabular-nums text-slate-500">
-          Showing {questions.length > 0 ? `${firstQuestion}–${lastQuestion}` : "0"}{" "}
-          of {questions.length} questions
+          Showing{" "}
+          {questions.length > 0 ? `${firstQuestion}–${lastQuestion}` : "0"} of{" "}
+          {questions.length} questions
         </p>
         <nav
           aria-label="Questions pagination"
@@ -456,8 +496,8 @@ export function EditTestQuestionsCard() {
           <button
             type="button"
             aria-label="Previous page"
-            disabled={currentPage === 1}
-            onClick={() => changePage(currentPage - 1)}
+            disabled={safePage === 1}
+            onClick={() => changePage(safePage - 1)}
             className="inline-flex h-8 items-center justify-center gap-xxs rounded-md border border-slate-border bg-surface px-sm font-chip text-chip text-slate-600 transition-colors hover:bg-slate-canvas disabled:pointer-events-none disabled:opacity-40"
           >
             <span aria-hidden="true">‹</span>
@@ -465,7 +505,7 @@ export function EditTestQuestionsCard() {
           </button>
           {Array.from({ length: totalPages }, (_, index) => {
             const page = index + 1;
-            const active = page === currentPage;
+            const active = page === safePage;
             return (
               <button
                 key={page}
@@ -486,8 +526,8 @@ export function EditTestQuestionsCard() {
           <button
             type="button"
             aria-label="Next page"
-            disabled={currentPage === totalPages}
-            onClick={() => changePage(currentPage + 1)}
+            disabled={safePage === totalPages}
+            onClick={() => changePage(safePage + 1)}
             className="inline-flex h-8 items-center justify-center gap-xxs rounded-md border border-slate-border bg-surface px-sm font-chip text-chip text-slate-700 transition-colors hover:bg-slate-canvas disabled:pointer-events-none disabled:opacity-40"
           >
             <span>Next</span>

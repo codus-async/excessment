@@ -1,19 +1,30 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/components/toast";
+import { getErrorMessage } from "@/lib/api-client";
+import { LogoLoadingIndicator } from "@/components/logo-loading-indicator";
+import { SpinnerIcon } from "@/components/spinner-icon";
 import {
-  copyTheoryQuestions,
+  referenceService,
+  type ReferenceSubject,
+} from "@/lib/reference/reference-service";
+import { tutorTestsService } from "@/lib/tests/test-service";
+import type { TestBundleDto } from "@/lib/tests/test-types";
+import { useTutorWorkspace } from "../../../_components/tutor-workspace-context";
+import {
   createBlankTheoryNestedQuestion,
   createBlankTheoryQuestion,
   createBlankTheorySubQuestion,
-  INITIAL_THEORY_QUESTIONS,
+  imageNameFromUrl,
+  type TheoryQuestion,
   type TheoryQuestionField,
   type TheoryQuestionPath,
 } from "../_data";
 import { TheoryQuestionCard } from "./theory-question-card";
 
-const subjects = ["Physics", "Robotics", "Mathematics", "Chemistry"];
 const weeks = [
   "Week 1",
   "Week 2",
@@ -24,14 +35,123 @@ const weeks = [
   "Term Exam",
 ];
 
-export function TheoryBuilderScreen() {
-  const [subject, setSubject] = useState("Physics");
+type Props = {
+  testId?: string;
+};
+
+function toEditableQuestions(bundle: TestBundleDto): TheoryQuestion[] {
+  return bundle.theoryQuestions.map((question) => ({
+    id: question.id,
+    text: question.prompt,
+    imageUrl: question.imageUrl,
+    imageName: imageNameFromUrl(question.imageUrl),
+    marks: question.marks,
+    subQuestions: question.subQuestions.map((subQuestion) => ({
+      id: subQuestion.id,
+      text: subQuestion.prompt,
+      imageUrl: subQuestion.imageUrl,
+      imageName: imageNameFromUrl(subQuestion.imageUrl),
+      multiline: subQuestion.multiline,
+      marks: subQuestion.marks,
+      nestedQuestions: subQuestion.nestedQuestions.map((nestedQuestion) => ({
+        id: nestedQuestion.id,
+        text: nestedQuestion.prompt,
+        imageUrl: nestedQuestion.imageUrl,
+        imageName: imageNameFromUrl(nestedQuestion.imageUrl),
+        marks: nestedQuestion.marks,
+      })),
+    })),
+  }));
+}
+
+export function TheoryBuilderScreen({ testId }: Props) {
+  const router = useRouter();
+  const {
+    selectedClassId,
+    selectedClassName,
+    isClassSelectionReady,
+  } = useTutorWorkspace();
+  const { success: showSuccess, error: showError } = useToast();
+  const [subjects, setSubjects] = useState<ReferenceSubject[]>([]);
+  const [subjectId, setSubjectId] = useState("");
   const [week, setWeek] = useState("Week 4");
-  const [questions, setQuestions] = useState(() =>
-    copyTheoryQuestions(INITIAL_THEORY_QUESTIONS),
+  const [questions, setQuestions] = useState<TheoryQuestion[]>(() =>
+    Array.from({ length: 3 }, (_, index) =>
+      createBlankTheoryQuestion(`root-${index + 1}`),
+    ),
   );
-  const [importFileName, setImportFileName] = useState("");
+  const [draftTestId, setDraftTestId] = useState<string | null>(testId ?? null);
+  const [loadedBundle, setLoadedBundle] = useState<TestBundleDto | null>(null);
+  const [initialMeta, setInitialMeta] = useState<{
+    subjectId: string;
+    week: string;
+  } | null>(null);
+  const [loading, setLoading] = useState(Boolean(testId));
   const idCounter = useRef(0);
+  const [isSaving, setIsSaving] = useState(false);
+  const subjectOptions = subjects.filter(
+    (item) =>
+      !item.name.toLowerCase().includes("english") ||
+      item.id === loadedBundle?.subjectId,
+  );
+
+  useEffect(() => {
+    let active = true;
+
+    async function load() {
+      try {
+        const [subjectList, bundle] = await Promise.all([
+          referenceService.listSubjects(),
+          testId ? tutorTestsService.getDesignTest(testId) : Promise.resolve(null),
+        ]);
+        if (!active) return;
+        setSubjects(subjectList);
+
+        if (bundle) {
+          if (bundle.type !== "theory") {
+            showError("This draft is not a theory test.");
+            router.replace("/tutor/design");
+            return;
+          }
+          setLoadedBundle(bundle);
+          setDraftTestId(bundle.id);
+          setSubjectId(bundle.subjectId);
+          setWeek(bundle.week);
+          const mapped = toEditableQuestions(bundle);
+          setQuestions(
+            mapped.length > 0
+              ? mapped
+              : Array.from({ length: 3 }, (_, index) =>
+                  createBlankTheoryQuestion(`root-${index + 1}`),
+                ),
+          );
+          setInitialMeta({ subjectId: bundle.subjectId, week: bundle.week });
+        } else {
+          const available = subjectList.filter(
+            (item) => !item.name.toLowerCase().includes("english"),
+          );
+          const defaultSubject =
+            available.find(
+              (item) => item.name.toLowerCase() === "physics",
+            ) ??
+            available[0] ??
+            subjectList[0];
+          setSubjectId(defaultSubject?.id ?? "");
+        }
+      } catch (error) {
+        if (!active) return;
+        showError(getErrorMessage(error));
+        if (testId) router.replace("/tutor/design");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [router, showError, testId]);
 
   function createId(prefix: string) {
     const id = `${prefix}-new-${idCounter.current}`;
@@ -145,8 +265,98 @@ export function TheoryBuilderScreen() {
     );
   }
 
-  function handleImport(file: File | undefined) {
-    if (file) setImportFileName(file.name);
+  async function saveTest() {
+    if (isSaving) return;
+    if (!draftTestId && !isClassSelectionReady) return;
+    setIsSaving(true);
+    try {
+      const theoryQuestions = questions
+        .filter((question) => question.text.trim().length > 0)
+        .map((question) => ({
+          prompt: question.text.trim(),
+          imageUrl: question.imageUrl.trim(),
+          marks: question.marks,
+          subQuestions: question.subQuestions
+            .filter((subQuestion) => subQuestion.text.trim().length > 0)
+            .map((subQuestion) => ({
+              prompt: subQuestion.text.trim(),
+              imageUrl: subQuestion.imageUrl.trim(),
+              multiline: Boolean(subQuestion.multiline),
+              marks: subQuestion.marks,
+              nestedQuestions: subQuestion.nestedQuestions
+                .filter((nestedQuestion) => nestedQuestion.text.trim().length > 0)
+                .map((nestedQuestion) => ({
+                  prompt: nestedQuestion.text.trim(),
+                  imageUrl: nestedQuestion.imageUrl.trim(),
+                  marks: nestedQuestion.marks,
+                })),
+            })),
+        }));
+      if (theoryQuestions.length === 0) {
+        throw new Error("Add at least one main question before saving.");
+      }
+
+      const subjectRow = subjectOptions.find(
+        (item) => item.id === subjectId,
+      );
+      if (!subjectRow) {
+        throw new Error("Choose a subject before saving.");
+      }
+
+      let testIdToSave = draftTestId;
+      if (!testIdToSave) {
+        if (!selectedClassId) {
+          throw new Error("Select a class before saving.");
+        }
+        const test = await tutorTestsService.createTest({
+          name: `${week} — ${subjectRow.name}`,
+          subjectId: subjectRow.id,
+          classId: selectedClassId,
+          term: 1,
+          week,
+          type: "theory",
+          timeLimitSeconds: 45 * 60,
+          instructions: "",
+        });
+        testIdToSave = test.id;
+        setDraftTestId(testIdToSave);
+      } else if (
+        loadedBundle &&
+        (!initialMeta ||
+          initialMeta.subjectId !== subjectId ||
+          initialMeta.week !== week)
+      ) {
+        await tutorTestsService.updateDesignTest(testIdToSave, {
+          name: `${week} — ${subjectRow.name}`,
+          subjectId: subjectRow.id,
+          week,
+        });
+        setInitialMeta({ subjectId, week });
+      }
+
+      await tutorTestsService.replaceQuestions(testIdToSave, {
+        passages: loadedBundle?.passages ?? [],
+        objectiveQuestions: loadedBundle?.objectiveQuestions ?? [],
+        theoryQuestions,
+      });
+      showSuccess("Theory test draft saved.");
+      router.push("/tutor/design");
+    } catch (error) {
+      showError(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="overflow-hidden rounded-md bg-surface shadow-sm">
+        <LogoLoadingIndicator
+          label="Loading draft test"
+          className="min-h-[320px]"
+        />
+      </div>
+    );
   }
 
   return (
@@ -158,6 +368,10 @@ export function TheoryBuilderScreen() {
           </h1>
           <p className="font-small text-small text-slate-600">
             Add theory questions, optional diagrams, and nested sub-questions.
+            File import is not supported by the test API yet.{" "}
+            {loadedBundle
+              ? `Editing a draft for ${loadedBundle.className ?? selectedClassName}.`
+              : `This test will be created for ${selectedClassName}.`}
           </p>
         </div>
 
@@ -171,13 +385,17 @@ export function TheoryBuilderScreen() {
             </label>
             <select
               id="theory-subject"
-              value={subject}
-              onChange={(event) => setSubject(event.target.value)}
-              className="h-9 rounded-md border border-slate-border bg-surface px-sm font-caption text-caption-strong text-slate-900 shadow-sm focus:border-academic-navy focus:ring-academic-navy"
+              value={subjectId}
+              onChange={(event) => setSubjectId(event.target.value)}
+              disabled={subjectOptions.length === 0}
+              className="h-9 rounded-md border border-slate-border bg-surface px-sm font-caption text-caption-strong text-slate-900 shadow-sm focus:border-academic-navy focus:ring-academic-navy disabled:cursor-not-allowed"
             >
-              {subjects.map((option) => (
-                <option key={option} value={option}>
-                  {option}
+              {subjectOptions.length === 0 ? (
+                <option value="">Loading subjects…</option>
+              ) : null}
+              {subjectOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.name}
                 </option>
               ))}
             </select>
@@ -248,30 +466,6 @@ export function TheoryBuilderScreen() {
 
       <footer className="flex flex-wrap items-center justify-between gap-md">
         <div className="flex flex-wrap items-center gap-sm">
-          <label className="inline-flex h-9 cursor-pointer items-center gap-xs rounded-md border border-slate-border bg-surface px-md font-chip text-chip text-slate-900 shadow-sm transition-colors duration-state-change ease-state-change hover:bg-slate-canvas">
-            <input
-              type="file"
-              accept=".pdf,.doc,.docx,.csv"
-              aria-label="Import theory questions"
-              onChange={(event) => handleImport(event.target.files?.[0])}
-              className="sr-only"
-            />
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4 text-academic-navy"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M12 16V4m0 0L8 8m4-4 4 4M5 14v6h14v-6"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.8"
-              />
-            </svg>
-            {importFileName || "Import"}
-          </label>
           <button
             type="button"
             onClick={addRootQuestion}
@@ -303,23 +497,35 @@ export function TheoryBuilderScreen() {
           </Link>
           <button
             type="button"
-            className="inline-flex h-9 items-center gap-xs rounded-md bg-academic-navy px-md font-chip text-chip text-on-academic-navy shadow-sm transition-colors duration-state-change ease-state-change hover:bg-academic-navy/90"
+            onClick={() => void saveTest()}
+            disabled={
+              isSaving || (!draftTestId && !isClassSelectionReady)
+            }
+            className="inline-flex h-9 items-center gap-xs rounded-md bg-academic-navy px-md font-chip text-chip text-on-academic-navy shadow-sm transition-colors duration-state-change ease-state-change hover:bg-academic-navy/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M5 4h12l3 3v13H4V4h1Zm3 0v6h8V4M8 20v-7h8v7"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.8"
-              />
-            </svg>
-            Save
+            {isSaving || (!draftTestId && !isClassSelectionReady) ? (
+              <SpinnerIcon />
+            ) : (
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M5 4h12l3 3v13H4V4h1Zm3 0v6h8V4M8 20v-7h8v7"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                />
+              </svg>
+            )}
+            {isSaving
+              ? "Saving…"
+              : !draftTestId && !isClassSelectionReady
+                ? "Loading class…"
+                : "Save"}
           </button>
         </div>
       </footer>

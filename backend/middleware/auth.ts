@@ -1,6 +1,5 @@
 import type { RequestHandler } from "express";
-import { authRepository } from "../modules/auth/repository";
-import { verifyAccessToken } from "../modules/auth/service";
+import { getAuthUserById, verifyAccessToken } from "../modules/auth/service";
 import { asyncHandler } from "../utils/async-handler";
 import { HttpError } from "../utils/http-error";
 
@@ -12,7 +11,7 @@ export const requireAuth: RequestHandler = asyncHandler(async (req, _res, next) 
   }
 
   const payload = verifyAccessToken(header.slice("Bearer ".length).trim());
-  const user = await authRepository.findById(payload.sub);
+  const user = await getAuthUserById(payload.sub);
 
   if (!user) {
     throw HttpError.unauthorized("Account no longer exists");

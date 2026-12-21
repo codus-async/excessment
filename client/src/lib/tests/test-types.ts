@@ -1,5 +1,7 @@
 export type TestType = "objective" | "theory";
 
+export type TestKind = "design" | "class";
+
 export type TestStatus =
   | "draft"
   | "pending_approval"
@@ -153,7 +155,9 @@ export type TestDto = {
   term: number;
   week: string;
   type: TestType;
+  kind: TestKind;
   status: TestStatus;
+  sourceDesignTestId: string | null;
   createdById: string;
   questionCount: number;
   timeLimitSeconds: number;

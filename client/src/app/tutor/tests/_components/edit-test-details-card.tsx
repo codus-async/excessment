@@ -1,32 +1,91 @@
 "use client";
 
 import { useState } from "react";
+import { useToast } from "@/components/toast";
 
 type Props = {
   testName: string;
   testCode: string;
   questionCount: number;
-  onNotice: (message: string, isError?: boolean) => void;
+  level: number | null;
+  order: "random" | "fixed";
+  assignedAt: string | null;
+  expiresAt: string | null;
+  timeLimitSeconds: number;
+  instructions: string;
+  canEditName: boolean;
 };
 
 const fieldClassName =
   "h-10 rounded-md border border-slate-border bg-surface px-sm font-caption text-caption text-slate-900 focus:border-academic-navy focus:ring-1 focus:ring-academic-navy";
 
-const datePresets = [
-  ["yesterday", "Yesterday"],
-  ["today", "Today"],
-  ["tomorrow", "Tomorrow"],
-  ["other", "Other…"],
+const timeLimitOptions = [
+  30, 60, 120, 180, 240, 300, 600, 900, 1200, 1800, 2400, 3000, 3600, 5400,
 ];
+
+const levelOptions = [
+  ...Array.from({ length: 10 }, (_, index) => String(index + 1)),
+  "12",
+  "20",
+  "50",
+  "100",
+];
+
+function formatSeconds(seconds: number) {
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
+  return `${minutes}:${String(remainder).padStart(2, "0")}`;
+}
+
+function getTimeLimitInitial(seconds: number) {
+  if (timeLimitOptions.includes(seconds)) {
+    return { preset: String(seconds), custom: formatSeconds(seconds) };
+  }
+  return { preset: "other", custom: formatSeconds(seconds) };
+}
+
+function toDateTimeInput(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}
+
+function formatDateTimeLabel(value: string | null) {
+  if (!value) return "Not set";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not set";
+  return date.toLocaleString();
+}
 
 export function EditTestDetailsCard({
   testName,
   testCode,
   questionCount,
-  onNotice,
+  level,
+  order,
+  assignedAt,
+  expiresAt,
+  timeLimitSeconds,
+  instructions,
+  canEditName,
 }: Props) {
-  const [expiresPreset, setExpiresPreset] = useState("never");
-  const [timeLimit, setTimeLimit] = useState("50:00");
+  const { success: showSuccess, error: showError } = useToast();
+  const initialTimeLimit = getTimeLimitInitial(timeLimitSeconds);
+  const [timeLimitPreset, setTimeLimitPreset] = useState(
+    initialTimeLimit.preset,
+  );
+  const [customTimeLimit, setCustomTimeLimit] = useState(
+    initialTimeLimit.custom,
+  );
+  const [expiresAtValue, setExpiresAtValue] = useState(
+    toDateTimeInput(expiresAt),
+  );
+  const availableLevels =
+    level !== null && !levelOptions.includes(String(level))
+      ? [...levelOptions, String(level)]
+      : levelOptions;
 
   async function copyTestCode() {
     try {
@@ -34,9 +93,9 @@ export function EditTestDetailsCard({
         throw new Error("Clipboard access is unavailable.");
       }
       await navigator.clipboard.writeText(testCode);
-      onNotice("Test code copied.");
+      showSuccess("Test code copied.");
     } catch {
-      onNotice("Unable to copy the test code.", true);
+      showError("Unable to copy the test code.");
     }
   }
 
@@ -62,7 +121,7 @@ export function EditTestDetailsCard({
             Length
           </span>
           <span className="font-caption text-caption-strong tabular-nums text-slate-900">
-            {questionCount} / {questionCount}
+            {questionCount} Qs
           </span>
         </div>
       </div>
@@ -80,7 +139,10 @@ export function EditTestDetailsCard({
             name="testName"
             type="text"
             defaultValue={testName}
-            className={fieldClassName}
+            maxLength={200}
+            required={canEditName}
+            readOnly={!canEditName}
+            className={`${fieldClassName} read-only:bg-slate-canvas`}
           />
         </div>
 
@@ -102,7 +164,7 @@ export function EditTestDetailsCard({
             />
             <button
               type="button"
-              onClick={copyTestCode}
+              onClick={() => void copyTestCode()}
               aria-label="Copy test code"
               title="Copy test code"
               className="absolute right-xs inline-flex h-7 w-7 items-center justify-center rounded text-slate-500 transition-colors hover:bg-surface hover:text-academic-navy"
@@ -135,16 +197,15 @@ export function EditTestDetailsCard({
           <select
             id="test-level"
             name="level"
-            defaultValue="3"
+            defaultValue={level === null ? "none" : String(level)}
             className={`${fieldClassName} cursor-pointer`}
           >
-            {["None", "Hide", ...Array.from({ length: 10 }, (_, i) => `${i + 1}`), "12", "20", "50", "100"].map(
-              (level) => (
-                <option key={level} value={level === "None" ? "none" : level}>
-                  {level}
-                </option>
-              ),
-            )}
+            <option value="none">None</option>
+            {availableLevels.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -158,7 +219,7 @@ export function EditTestDetailsCard({
           <select
             id="test-order"
             name="order"
-            defaultValue="random"
+            defaultValue={order}
             className={`${fieldClassName} cursor-pointer`}
           >
             <option value="random">Random</option>
@@ -171,58 +232,44 @@ export function EditTestDetailsCard({
         <div className="flex flex-col gap-xs rounded-md border border-slate-border/80 bg-slate-canvas p-md">
           <div className="flex items-center justify-between gap-xs">
             <label
-              htmlFor="assigned-preset"
+              htmlFor="assigned-at"
               className="font-caption text-caption-strong text-slate-900"
             >
               Assigned
             </label>
             <span className="font-mono text-micro tabular-nums text-slate-600">
-              2026.12.11 1:48
+              {formatDateTimeLabel(assignedAt)}
             </span>
           </div>
-          <time
-            dateTime="2026-12-11T01:48"
-            className="flex h-9 items-center rounded-md border border-slate-border bg-surface px-sm font-caption text-caption text-slate-900"
-          >
-            2026.12.11 1:48
-          </time>
+          <input
+            id="assigned-at"
+            name="assignedAt"
+            type="datetime-local"
+            defaultValue={toDateTimeInput(assignedAt)}
+            className={`${fieldClassName} h-9`}
+          />
         </div>
 
         <div className="flex flex-col gap-xs rounded-md border border-slate-border/80 bg-slate-canvas p-md">
           <div className="flex items-center justify-between gap-xs">
             <label
-              htmlFor="expires-preset"
+              htmlFor="expires-at"
               className="font-caption text-caption-strong text-slate-900"
             >
               Expires
             </label>
             <span className="font-micro text-micro text-slate-500">
-              {expiresPreset === "never" ? "No deadline" : "Deadline set"}
+              {expiresAtValue ? "Deadline set" : "No deadline"}
             </span>
           </div>
-          <select
-            id="expires-preset"
-            name="expiresPreset"
-            value={expiresPreset}
-            onChange={(event) => setExpiresPreset(event.target.value)}
-            className={`${fieldClassName} h-9 cursor-pointer`}
-          >
-            <option value="never">Never</option>
-            {datePresets.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          {expiresPreset === "other" ? (
-            <input
-              aria-label="Custom expiry date"
-              name="expiresAt"
-              type="text"
-              placeholder="YYYY.MM.DD HH:MM"
-              className="h-9 rounded-md border border-slate-border bg-surface px-sm font-mono text-small text-slate-900 focus:border-academic-navy focus:ring-1 focus:ring-academic-navy"
-            />
-          ) : null}
+          <input
+            id="expires-at"
+            name="expiresAt"
+            type="datetime-local"
+            value={expiresAtValue}
+            onChange={(event) => setExpiresAtValue(event.target.value)}
+            className={`${fieldClassName} h-9`}
+          />
         </div>
 
         <div className="flex flex-col gap-xs rounded-md border border-slate-border/80 bg-slate-canvas p-md">
@@ -237,38 +284,25 @@ export function EditTestDetailsCard({
           </div>
           <select
             id="time-limit"
-            name="timeLimit"
-            value={timeLimit}
-            onChange={(event) => setTimeLimit(event.target.value)}
+            name="timeLimitPreset"
+            value={timeLimitPreset}
+            onChange={(event) => setTimeLimitPreset(event.target.value)}
             className={`${fieldClassName} h-9 cursor-pointer tabular-nums`}
           >
-            {[
-              "0:30",
-              "1:00",
-              "2:00",
-              "3:00",
-              "4:00",
-              "5:00",
-              "10:00",
-              "15:00",
-              "20:00",
-              "30:00",
-              "40:00",
-              "50:00",
-              "60:00",
-              "90:00",
-              "other",
-            ].map((duration) => (
-              <option key={duration} value={duration}>
-                {duration === "other" ? "Other…" : duration}
+            {timeLimitOptions.map((seconds) => (
+              <option key={seconds} value={String(seconds)}>
+                {formatSeconds(seconds)}
               </option>
             ))}
+            <option value="other">Other…</option>
           </select>
-          {timeLimit === "other" ? (
+          {timeLimitPreset === "other" ? (
             <input
               aria-label="Custom time limit"
-              name="customTimeLimit"
+              name="timeLimitCustom"
               type="text"
+              value={customTimeLimit}
+              onChange={(event) => setCustomTimeLimit(event.target.value)}
               placeholder="Custom (e.g. 45:00)"
               className="h-9 rounded-md border border-slate-border bg-surface px-sm font-mono text-small text-slate-900 focus:border-academic-navy focus:ring-1 focus:ring-academic-navy"
             />
@@ -287,7 +321,7 @@ export function EditTestDetailsCard({
           id="test-instructions"
           name="instructions"
           rows={3}
-          defaultValue="Answer all 20 objective questions within the allotted time. Show clear reasoning in your rough work and avoid refreshing the browser once the timer begins."
+          defaultValue={instructions}
           placeholder="Enter instructions shown to students before starting the test..."
           className="w-full rounded-md border border-slate-border bg-surface p-sm font-caption text-caption text-slate-900 placeholder:text-slate-500 focus:border-academic-navy focus:ring-1 focus:ring-academic-navy"
         />

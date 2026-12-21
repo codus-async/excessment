@@ -74,21 +74,28 @@ Nodemon watches the TypeScript sources and restarts through `tsx`.
 | `GET` | `/api/auth/me` | Current user (requires `Authorization: Bearer <token>`) |
 | `GET` | `/api/subjects` | List subjects (authenticated) |
 | `GET` | `/api/classes` | List classes (authenticated) |
-| `GET` | `/api/tutor/design/tests` | List the tutor's draft tests |
-| `POST` | `/api/tutor/design/tests` | Create a draft test |
-| `GET` | `/api/tutor/design/tests/:testId` | Get a test with passages and questions |
-| `PATCH` | `/api/tutor/design/tests/:testId` | Update draft test metadata |
-| `DELETE` | `/api/tutor/design/tests/:testId` | Delete a draft test |
+| `GET` | `/api/tutor/design/tests` | List the tutor's question bank entries (optional filters) |
+| `POST` | `/api/tutor/design/tests` | Create a question bank entry |
+| `GET` | `/api/tutor/design/tests/:testId` | Get a question bank entry with passages and questions |
+| `PATCH` | `/api/tutor/design/tests/:testId` | Update question bank entry metadata |
+| `DELETE` | `/api/tutor/design/tests/:testId` | Delete a question bank entry (existing class tests stay intact) |
 | `PUT` | `/api/tutor/design/tests/:testId/questions` | Replace objective/theory questions |
 | `PUT` | `/api/tutor/design/tests/:testId/passages` | Replace passages |
 | `POST` | `/api/tutor/design/tests/:testId/import` | Import objective questions from CSV |
-| `POST` | `/api/tutor/design/tests/:testId/submit` | Submit draft for approval |
-| `GET` | `/api/tutor/tests` | List tests (filters: `classId`, `term`, `subjectId`, `status`, `type`) |
-| `GET` | `/api/tutor/tests/:testId` | Get a test with questions |
+| `POST` | `/api/tutor/design/tests/:testId/submit` | Create an independent class test snapshot pending approval |
+| `POST` | `/api/tutor/design/tests/:testId/duplicate` | Duplicate a question bank entry and its questions |
+| `GET` | `/api/tutor/tests` | List class tests (filters: `classId`, `term`, `subjectId`, `status`, `type`) |
+| `GET` | `/api/tutor/tests/:testId` | Get a class test with questions |
+| `PATCH` | `/api/tutor/tests/:testId` | Update draft class test metadata |
+| `DELETE` | `/api/tutor/tests/:testId` | Delete a class test in any status (Design bank entry stays intact) |
+| `POST` | `/api/tutor/tests/:testId/submit` | Submit a draft class test for approval |
+| `POST` | `/api/tutor/tests/:testId/duplicate` | Duplicate a class test into a new independent draft class test |
+| `PUT` | `/api/tutor/tests/:testId/questions` | Replace questions on a draft class test |
+| `PUT` | `/api/tutor/tests/:testId/passages` | Replace passages on a draft class test |
 | `PATCH` | `/api/tutor/tests/:testId/settings` | Update schedule, timing, instructions, and settings |
 | `POST` | `/api/tutor/tests/:testId/assign` | Assign an approved test to its class |
-| `POST` | `/api/admin/tests/:testId/approve` | Approve a test pending approval (admin) |
-| `POST` | `/api/admin/tests/:testId/reject` | Return a test to draft (admin) |
+| `POST` | `/api/admin/tests/:testId/approve` | Approve a class test pending approval (admin) |
+| `POST` | `/api/admin/tests/:testId/reject` | Return a class test to draft (admin) |
 
 Self-registration always creates a `student` account. Staff accounts are
 provisioned separately (for example via `db:seed` or a future admin endpoint).
@@ -97,21 +104,34 @@ provisioned separately (for example via `db:seed` or a future admin endpoint).
 
 - Tutors only see and modify tests they created; admins can read and manage any
   test but only admins can approve or reject.
-- Draft tests are the only editable tests. Save questions in bulk with `PUT
-  .../questions` (objective `standard`/`gap`/`rich` modes plus nested theory
-  questions), or use `PUT .../passages` for English passages.
-- CSV import (`POST .../import`) accepts `text/csv` (or JSON `{ "csv": "..." }`)
-  with columns `prompt,image,correct,option2,option3,option4` and an optional
-  header row. Rows are validated individually; results report `imported`,
-  `errors`, and the updated `test`.
-- A draft needs at least one question before `POST .../submit` moves it to
-  `pending_approval`. An admin approves it (`approved`), then a tutor assigns it
-  (`POST .../assign`) with an availability window, moving it to `ongoing` once
-  the window has started.
-- `PATCH .../settings` merges a partial `settings` object (animate, autosave,
-  clockBehavior, gradeSaving, gradeThreshold, allowRetries, resultsVisibility,
-  navigation, canChangeAnswers, progressDisplay, level, order, useAsDefault)
-  and validates `expiresAt > assignedAt`.
+- Design tests are reusable question bank entries (`kind = design`). They stay
+  editable regardless of class-test status and are never locked by the approval
+  lifecycle.
+- Submitting a design test (`POST /design/tests/:id/submit`) validates that it
+  has at least one question and creates an independent class test snapshot
+  (`kind = class`, `sourceDesignTestId = <design id>`, `status = pending_approval`)
+  with its own code, questions, settings, and lifecycle. Later edits to the
+  design entry do not change existing class tests, and deleting the design entry
+  leaves class tests intact.
+- Class tests are listed from `/api/tutor/tests` by class, term, and subject.
+  Only draft class tests can be edited, submitted, or deleted. Save questions in
+  bulk with `PUT /tests/:id/questions` (objective `standard`/`gap`/`rich` modes
+  plus nested theory questions), or use `PUT /tests/:id/passages` for English
+  passages. Rejected class tests return to `draft` and remain on the Tests page.
+- Design question saves use `PUT /design/tests/:id/questions` and
+  `PUT /design/tests/:id/passages` without draft/status restrictions.
+- CSV import (`POST /design/tests/:id/import`) accepts `text/csv` (or JSON
+  `{ "csv": "..." }`) with columns `prompt,correct,option2,option3,option4` (or
+  `prompt,image,correct,option2,option3,option4` when attaching image URLs) and
+  an optional header row. Rows are validated individually; results report
+  `imported`, `errors`, and the updated `test`.
+- An admin approves a class test (`approved`), then a tutor assigns it
+  (`POST /tests/:id/assign`) with an availability window, moving it to
+  `ongoing` once the window has started.
+- `PATCH /tests/:id/settings` merges a partial `settings` object (animate,
+  autosave, clockBehavior, gradeSaving, gradeThreshold, allowRetries,
+  resultsVisibility, navigation, canChangeAnswers, progressDisplay, level,
+  order, useAsDefault) and validates `expiresAt > assignedAt`.
 
 ### Example requests
 

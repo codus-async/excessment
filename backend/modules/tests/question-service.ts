@@ -1,8 +1,17 @@
 import { HttpError } from "../../utils/http-error";
 import { parseCsvText } from "./csv";
 import { questionRepository } from "./question-repository";
-import { getAccessibleTestRow, getTestBundle, type Actor } from "./service";
-import type { ObjectiveQuestionInput, TestBundleDto } from "./types";
+import {
+  buildTestBundle,
+  getAccessibleTestWithNames,
+  type Actor,
+} from "./service";
+import type { TestWithNames } from "./repository";
+import type {
+  ObjectiveQuestionInput,
+  TestBundleDto,
+  TestKind,
+} from "./types";
 import {
   parseCsvObjectiveRow,
   parsePassagesInput,
@@ -11,34 +20,40 @@ import {
 
 const MAX_IMPORT_ROWS = 200;
 
-async function assertEditableDraft(actor: Actor, testId: string) {
-  const test = await getAccessibleTestRow(actor, testId);
-  if (test.status !== "draft") {
+async function assertEditable(
+  actor: Actor,
+  testId: string,
+  kind: TestKind,
+): Promise<TestWithNames> {
+  const row = await getAccessibleTestWithNames(actor, testId, kind);
+  if (kind === "class" && row.test.status !== "draft") {
     throw HttpError.conflict("Only draft tests can be edited");
   }
-  return test;
+  return row;
 }
 
 export async function replaceQuestions(
   actor: Actor,
   testId: string,
   rawBody: unknown,
+  kind: TestKind = "design",
 ): Promise<TestBundleDto> {
   const input = parseQuestionsBundle(rawBody);
-  await assertEditableDraft(actor, testId);
-  await questionRepository.replaceBundle(testId, input);
-  return getTestBundle(actor, testId);
+  const row = await assertEditable(actor, testId, kind);
+  const updated = await questionRepository.replaceBundle(testId, input);
+  return buildTestBundle({ ...row, test: updated });
 }
 
 export async function replacePassages(
   actor: Actor,
   testId: string,
   rawBody: unknown,
+  kind: TestKind = "design",
 ): Promise<TestBundleDto> {
   const passages = parsePassagesInput(rawBody);
-  await assertEditableDraft(actor, testId);
-  await questionRepository.replacePassages(testId, passages);
-  return getTestBundle(actor, testId);
+  const row = await assertEditable(actor, testId, kind);
+  const updated = await questionRepository.replacePassages(testId, passages);
+  return buildTestBundle({ ...row, test: updated });
 }
 
 export interface CsvImportResult {
@@ -51,12 +66,13 @@ export async function importCsvQuestions(
   actor: Actor,
   testId: string,
   csvText: string,
+  kind: TestKind = "design",
 ): Promise<CsvImportResult> {
   if (csvText.trim().length === 0) {
     throw HttpError.badRequest("CSV content is empty");
   }
 
-  await assertEditableDraft(actor, testId);
+  const row = await assertEditable(actor, testId, kind);
 
   const rows = parseCsvText(csvText);
   if (rows.length === 0) {
@@ -96,8 +112,8 @@ export async function importCsvQuestions(
     throw HttpError.badRequest("No valid questions found in CSV", errors);
   }
 
-  await questionRepository.appendObjectiveQuestions(testId, valid);
-  const test = await getTestBundle(actor, testId);
+  const updated = await questionRepository.appendObjectiveQuestions(testId, valid);
+  const test = await buildTestBundle({ ...row, test: updated });
 
   return { imported: valid.length, errors, test };
 }

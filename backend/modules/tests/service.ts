@@ -1,6 +1,7 @@
 import {
   defaultTestSettings,
   type Test,
+  type TestKind,
   type UserRole,
 } from "../../db/schema";
 import { HttpError } from "../../utils/http-error";
@@ -40,7 +41,9 @@ function toTestDto(row: TestWithNames): TestDto {
     term: test.term,
     week: test.week,
     type: test.type,
+    kind: test.kind,
     status: test.status,
+    sourceDesignTestId: test.sourceDesignTestId,
     createdById: test.createdById,
     questionCount: test.questionCount,
     timeLimitSeconds: test.timeLimitSeconds,
@@ -56,32 +59,53 @@ function toTestDto(row: TestWithNames): TestDto {
 export async function getAccessibleTestRow(
   actor: Actor,
   testId: string,
+  kind?: TestKind,
 ): Promise<Test> {
-  const test = await testRepository.findById(testId);
+  const row = await testRepository.findAccessibleWithNames(
+    testId,
+    kind,
+    actor.role === "admin" ? undefined : actor.id,
+  );
 
-  if (!test) {
+  if (!row) {
     throw HttpError.notFound("Test not found");
   }
 
-  if (actor.role !== "admin" && test.createdById !== actor.id) {
-    throw HttpError.notFound("Test not found");
-  }
-
-  return test;
+  return row.test;
 }
 
-async function getAccessibleTestWithNames(
+export async function getAccessibleTestWithNames(
   actor: Actor,
   testId: string,
+  kind?: TestKind,
 ): Promise<TestWithNames> {
-  await getAccessibleTestRow(actor, testId);
-  const row = await testRepository.findByIdWithNames(testId);
+  const row = await testRepository.findAccessibleWithNames(
+    testId,
+    kind,
+    actor.role === "admin" ? undefined : actor.id,
+  );
 
   if (!row) {
     throw HttpError.notFound("Test not found");
   }
 
   return row;
+}
+
+export async function buildTestBundle(
+  row: TestWithNames,
+): Promise<TestBundleDto> {
+  const bundle = await questionRepository.findBundle(row.test.id);
+  return { ...toTestDto(row), ...bundle };
+}
+
+function generateUniqueCodeFromSet(existingCodes: Set<string>): string {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const code = generateTestCode();
+    if (!existingCodes.has(code)) return code;
+  }
+
+  throw new Error("Unable to generate a unique test code");
 }
 
 async function generateUniqueCode(): Promise<string> {
@@ -99,9 +123,10 @@ export async function listDesignTests(
   filters: TestListFilters,
 ): Promise<TestDto[]> {
   const rows = await testRepository.list(
-    { ...filters, status: "draft" },
+    filters,
     actor.id,
     actor.role === "admin",
+    "design",
   );
   return rows.map(toTestDto);
 }
@@ -114,6 +139,7 @@ export async function listTests(
     filters,
     actor.id,
     actor.role === "admin",
+    "class",
   );
   return rows.map(toTestDto);
 }
@@ -121,22 +147,24 @@ export async function listTests(
 export async function getTestBundle(
   actor: Actor,
   testId: string,
+  kind?: TestKind,
 ): Promise<TestBundleDto> {
-  const row = await getAccessibleTestWithNames(actor, testId);
-  const bundle = await questionRepository.findBundle(testId);
-  return { ...toTestDto(row), ...bundle };
+  const row = await getAccessibleTestWithNames(actor, testId, kind);
+  return buildTestBundle(row);
 }
 
 export async function createTest(
   actor: Actor,
   input: CreateTestInput,
 ): Promise<TestDto> {
-  const subject = await referenceRepository.findSubjectById(input.subjectId);
+  const [subject, classRow] = await Promise.all([
+    referenceRepository.findSubjectById(input.subjectId),
+    referenceRepository.findClassById(input.classId),
+  ]);
+
   if (!subject) {
     throw HttpError.badRequest("Unknown subjectId");
   }
-
-  const classRow = await referenceRepository.findClassById(input.classId);
   if (!classRow) {
     throw HttpError.badRequest("Unknown classId");
   }
@@ -155,6 +183,7 @@ export async function createTest(
     term: input.term,
     week: input.week,
     type: input.type,
+    kind: "design",
     status: "draft",
     createdById: actor.id,
     timeLimitSeconds: input.timeLimitSeconds,
@@ -171,15 +200,96 @@ export async function createTest(
   });
 }
 
-export async function updateTest(
+function getDuplicateName(currentName: string, existingNames: string[]): string {
+  const base = currentName.replace(/\s+\(Copy(?:\s+\d+)?\)$/i, "");
+  const taken = new Set(existingNames);
+
+  let candidate = `${base} (Copy)`;
+  let counter = 2;
+  while (taken.has(candidate)) {
+    candidate = `${base} (Copy ${counter})`;
+    counter += 1;
+  }
+
+  return candidate;
+}
+
+export async function duplicateDesignTest(
+  actor: Actor,
+  testId: string,
+): Promise<TestDto> {
+  const [row, existingRows] = await Promise.all([
+    getAccessibleTestWithNames(actor, testId, "design"),
+    testRepository.listNamesAndCodes(
+      actor.id,
+      actor.role === "admin",
+      "design",
+    ),
+  ]);
+  const name = getDuplicateName(
+    row.test.name,
+    existingRows.map((item) => item.name),
+  );
+  const code = generateUniqueCodeFromSet(
+    new Set(existingRows.map((item) => item.code)),
+  );
+  const created = await testRepository.createDesignCopy(
+    row.test,
+    code,
+    name,
+    actor.id,
+  );
+
+  return toTestDto({
+    test: created,
+    subjectName: row.subjectName,
+    className: row.className,
+  });
+}
+
+export async function duplicateClassTest(
+  actor: Actor,
+  testId: string,
+): Promise<TestDto> {
+  const [row, existingRows] = await Promise.all([
+    getAccessibleTestWithNames(actor, testId, "class"),
+    testRepository.listNamesAndCodes(
+      actor.id,
+      actor.role === "admin",
+      "class",
+    ),
+  ]);
+  const name = getDuplicateName(
+    row.test.name,
+    existingRows.map((item) => item.name),
+  );
+  const code = generateUniqueCodeFromSet(
+    new Set(existingRows.map((item) => item.code)),
+  );
+  const created = await testRepository.createClassCopy(
+    row.test,
+    code,
+    name,
+    actor.id,
+  );
+
+  return toTestDto({
+    test: created,
+    subjectName: row.subjectName,
+    className: row.className,
+  });
+}
+
+async function updateTestForKind(
   actor: Actor,
   testId: string,
   input: UpdateTestInput,
+  kind: TestKind,
 ): Promise<TestDto> {
-  const row = await getAccessibleTestWithNames(actor, testId);
+  const row = await getAccessibleTestWithNames(actor, testId, kind);
   const { test } = row;
 
-  if (test.status !== "draft") {
+  if (kind === "class" && test.status !== "draft") {
     throw HttpError.conflict("Only draft tests can be edited");
   }
 
@@ -233,13 +343,32 @@ export async function updateTest(
   return toTestDto({ test: updated, subjectName, className });
 }
 
+export function updateTest(
+  actor: Actor,
+  testId: string,
+  input: UpdateTestInput,
+): Promise<TestDto> {
+  return updateTestForKind(actor, testId, input, "design");
+}
+
+export function updateClassTest(
+  actor: Actor,
+  testId: string,
+  input: UpdateTestInput,
+): Promise<TestDto> {
+  return updateTestForKind(actor, testId, input, "class");
+}
+
 export async function deleteTest(actor: Actor, testId: string): Promise<void> {
-  const test = await getAccessibleTestRow(actor, testId);
+  await getAccessibleTestRow(actor, testId, "design");
+  await testRepository.delete(testId);
+}
 
-  if (test.status !== "draft") {
-    throw HttpError.conflict("Only draft tests can be deleted");
-  }
-
+export async function deleteClassTest(
+  actor: Actor,
+  testId: string,
+): Promise<void> {
+  await getAccessibleTestRow(actor, testId, "class");
   await testRepository.delete(testId);
 }
 
@@ -247,7 +376,30 @@ export async function submitTest(
   actor: Actor,
   testId: string,
 ): Promise<TestDto> {
-  const row = await getAccessibleTestWithNames(actor, testId);
+  const row = await getAccessibleTestWithNames(actor, testId, "design");
+
+  if (row.test.questionCount < 1) {
+    throw HttpError.badRequest("Add at least one question before submitting");
+  }
+
+  const code = await generateUniqueCode();
+  const created = await testRepository.createClassCopyFromDesign(
+    row.test,
+    code,
+  );
+
+  return toTestDto({
+    test: created,
+    subjectName: row.subjectName,
+    className: row.className,
+  });
+}
+
+export async function submitClassTest(
+  actor: Actor,
+  testId: string,
+): Promise<TestDto> {
+  const row = await getAccessibleTestWithNames(actor, testId, "class");
 
   if (row.test.status !== "draft") {
     throw HttpError.conflict("Only draft tests can be submitted for approval");
@@ -271,9 +423,11 @@ export async function submitTest(
 }
 
 export async function approveTest(testId: string): Promise<TestDto> {
-  const row = await testRepository.findByIdWithNames(testId);
+  const row = await testRepository.findAccessibleWithNames(testId, "class");
 
-  if (!row) throw HttpError.notFound("Test not found");
+  if (!row) {
+    throw HttpError.notFound("Test not found");
+  }
 
   if (row.test.status !== "pending_approval") {
     throw HttpError.conflict("Only tests pending approval can be approved");
@@ -290,9 +444,11 @@ export async function approveTest(testId: string): Promise<TestDto> {
 }
 
 export async function rejectTest(testId: string): Promise<TestDto> {
-  const row = await testRepository.findByIdWithNames(testId);
+  const row = await testRepository.findAccessibleWithNames(testId, "class");
 
-  if (!row) throw HttpError.notFound("Test not found");
+  if (!row) {
+    throw HttpError.notFound("Test not found");
+  }
 
   if (row.test.status !== "pending_approval") {
     throw HttpError.conflict("Only tests pending approval can be rejected");
@@ -313,7 +469,7 @@ export async function updateTestSettings(
   testId: string,
   input: SettingsUpdateInput,
 ): Promise<TestDto> {
-  const row = await getAccessibleTestWithNames(actor, testId);
+  const row = await getAccessibleTestWithNames(actor, testId, "class");
   const { test } = row;
 
   if (LOCKED_STATUSES.has(test.status)) {
@@ -359,7 +515,7 @@ export async function assignTest(
   testId: string,
   input: AssignTestInput,
 ): Promise<TestDto> {
-  const row = await getAccessibleTestWithNames(actor, testId);
+  const row = await getAccessibleTestWithNames(actor, testId, "class");
   const { test } = row;
 
   if (test.status !== "approved" && test.status !== "ongoing") {

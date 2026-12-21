@@ -3,11 +3,37 @@ import { env } from "./config/env";
 import { logger } from "./config/logger";
 import { pool } from "./db";
 
+const POOL_WARM_CONNECTIONS = 6;
+
+// Opening a connection to serverless/remote Postgres can take seconds. Do it
+// in the background at boot so the first user requests see a warm pool.
+async function warmDatabasePool() {
+  try {
+    await Promise.all(
+      Array.from({ length: POOL_WARM_CONNECTIONS }, async () => {
+        const client = await pool.connect();
+        try {
+          await client.query("SELECT 1");
+        } finally {
+          client.release();
+        }
+      }),
+    );
+    logger.info(
+      { connections: POOL_WARM_CONNECTIONS },
+      "database pool warmed",
+    );
+  } catch (error) {
+    logger.warn({ err: error }, "failed to warm database pool");
+  }
+}
+
 const server = app.listen(env.port, () => {
   logger.info(
     { port: env.port, environment: env.nodeEnv },
     "excessment backend listening",
   );
+  void warmDatabasePool();
 });
 
 let isShuttingDown = false;

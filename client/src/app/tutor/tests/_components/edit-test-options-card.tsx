@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEventHandler } from "react";
+import type { TestSettings } from "@/lib/tests/test-types";
 
 type RadioLineProps = {
   name: string;
@@ -38,9 +39,11 @@ function RadioLine({
 function ToggleChoice({
   name,
   options,
+  defaultValue,
 }: {
   name: string;
   options: { value: string; label: string }[];
+  defaultValue: string;
 }) {
   return (
     <div
@@ -48,7 +51,7 @@ function ToggleChoice({
       aria-label={name}
       className="inline-flex rounded-md border border-slate-border bg-slate-canvas p-xxs"
     >
-      {options.map((option, index) => (
+      {options.map((option) => (
         <label
           key={option.value}
           className="relative flex-1 cursor-pointer text-center"
@@ -57,7 +60,7 @@ function ToggleChoice({
             type="radio"
             name={name}
             value={option.value}
-            defaultChecked={index === 0}
+            defaultChecked={option.value === defaultValue}
             className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
           />
           <span className="block rounded px-sm py-xs font-caption text-caption-strong text-slate-600 transition-all peer-checked:bg-surface peer-checked:text-academic-navy peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-academic-navy">
@@ -69,12 +72,14 @@ function ToggleChoice({
   );
 }
 
-export function EditTestOptionsCard() {
-  const [gradeSaving, setGradeSaving] = useState("always");
-  const [navigation, setNavigation] = useState("backward");
-  const [canChangeAnswers, setCanChangeAnswers] = useState(true);
+export function EditTestOptionsCard({ settings }: { settings: TestSettings }) {
+  const [gradeSaving, setGradeSaving] = useState(settings.gradeSaving);
+  const [navigation, setNavigation] = useState(settings.navigation);
+  const [canChangeAnswers, setCanChangeAnswers] = useState(
+    settings.canChangeAnswers,
+  );
 
-  function changeNavigation(value: string) {
+  function changeNavigation(value: "backward" | "forward_only") {
     setNavigation(value);
     if (value === "forward_only") setCanChangeAnswers(false);
   }
@@ -101,6 +106,7 @@ export function EditTestOptionsCard() {
           <input
             type="checkbox"
             name="useAsDefault"
+            defaultChecked={settings.useAsDefault}
             className="h-4 w-4 cursor-pointer rounded border-slate-border text-academic-navy focus:ring-academic-navy"
           />
           <span className="font-caption text-caption-strong text-slate-900">
@@ -118,6 +124,7 @@ export function EditTestOptionsCard() {
               </span>
               <ToggleChoice
                 name="animate"
+                defaultValue={settings.animate ? "yes" : "no"}
                 options={[
                   { value: "yes", label: "Yes" },
                   { value: "no", label: "No" },
@@ -130,6 +137,7 @@ export function EditTestOptionsCard() {
               </span>
               <ToggleChoice
                 name="autosave"
+                defaultValue={settings.autosave ? "on" : "off"}
                 options={[
                   { value: "on", label: "Autosave on +" },
                   { value: "off", label: "Autosave off −" },
@@ -147,12 +155,13 @@ export function EditTestOptionsCard() {
                 name="clockBehavior"
                 value="pause"
                 label="Clock pauses on exit"
-                defaultChecked
+                defaultChecked={settings.clockBehavior === "pause"}
               />
               <RadioLine
                 name="clockBehavior"
                 value="never"
                 label="Clock never pauses"
+                defaultChecked={settings.clockBehavior === "never"}
               />
             </div>
           </div>
@@ -172,7 +181,7 @@ export function EditTestOptionsCard() {
                 <select
                   id="allow-retries"
                   name="allowRetries"
-                  defaultValue="0"
+                  defaultValue={String(settings.allowRetries)}
                   className="h-8 cursor-pointer rounded-md border border-slate-border bg-surface pl-sm pr-7 font-caption text-caption-strong tabular-nums text-slate-900 focus:border-academic-navy focus:ring-1 focus:ring-academic-navy"
                 >
                   {[0, 1, 2, 3, 4, 5, 10, 25, 100].map((retries) => (
@@ -211,7 +220,7 @@ export function EditTestOptionsCard() {
                     type="number"
                     min={0}
                     max={100}
-                    defaultValue={50}
+                    defaultValue={settings.gradeThreshold}
                     disabled={gradeSaving !== "threshold"}
                     className="h-8 w-16 rounded border border-slate-border bg-surface px-xs text-center font-caption text-caption tabular-nums text-slate-900 focus:border-academic-navy focus:ring-1 focus:ring-academic-navy disabled:bg-slate-soft disabled:opacity-50"
                   />
@@ -234,17 +243,19 @@ export function EditTestOptionsCard() {
                 name="resultsVisibility"
                 value="detailed"
                 label="Show detailed results when finished"
-                defaultChecked
+                defaultChecked={settings.resultsVisibility === "detailed"}
               />
               <RadioLine
                 name="resultsVisibility"
                 value="grade_only"
                 label="Show grade alone when finished"
+                defaultChecked={settings.resultsVisibility === "grade_only"}
               />
               <RadioLine
                 name="resultsVisibility"
                 value="none"
                 label="Do not show results when finished"
+                defaultChecked={settings.resultsVisibility === "none"}
               />
             </div>
           </div>
@@ -297,12 +308,13 @@ export function EditTestOptionsCard() {
                 name="progressDisplay"
                 value="complete"
                 label="Show number complete while testing"
-                defaultChecked
+                defaultChecked={settings.progressDisplay === "complete"}
               />
               <RadioLine
                 name="progressDisplay"
                 value="right_wrong"
                 label="Show number right / wrong while testing"
+                defaultChecked={settings.progressDisplay === "right_wrong"}
               />
             </div>
           </div>

@@ -93,6 +93,7 @@ async function seedSampleTest() {
       term: 1,
       week: "Week 3",
       type: "objective",
+      kind: "design",
       status: "draft",
       createdById: tutor.id,
       timeLimitSeconds: 45 * 60,

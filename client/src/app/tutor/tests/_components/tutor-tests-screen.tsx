@@ -1,51 +1,99 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/toast";
+import { getErrorMessage } from "@/lib/api-client";
+import {
+  referenceService,
+  type ReferenceSubject,
+} from "@/lib/reference/reference-service";
+import { tutorTestsService } from "@/lib/tests/test-service";
 import type { TutorTest } from "../_data";
 import { useTutorWorkspace } from "../../_components/tutor-workspace-context";
 import { TutorTestsTable } from "./tutor-tests-table";
 
-type TutorTestsScreenProps = {
-  tests: TutorTest[];
-};
-
 const terms = [1, 2, 3, 4];
 
-export function TutorTestsScreen({ tests }: TutorTestsScreenProps) {
+export function TutorTestsScreen() {
   const router = useRouter();
-  const { selectedClass } = useTutorWorkspace();
+  const { selectedClassId, selectedClassName, classesLoading } =
+    useTutorWorkspace();
+  const { success: showSuccess, error: showError } = useToast();
   const [term, setTerm] = useState(1);
-  const [subject, setSubject] = useState("all");
-  const [selectedIds, setSelectedIds] = useState(
-    () => new Set(tests[0] ? [tests[0].id] : []),
-  );
-  const previousClass = useRef(selectedClass);
-  const classTests = useMemo(
-    () => tests.filter((test) => test.year === selectedClass),
-    [selectedClass, tests],
-  );
-  const visibleTests = useMemo(
-    () =>
-      classTests.filter(
-        (test) =>
-          test.term === term &&
-          (subject === "all" || test.subject === subject),
-      ),
-    [classTests, subject, term],
-  );
-  const subjectOptions = Array.from(
-    new Set(classTests.map((test) => test.subject)),
-  );
-  const className = selectedClass === "year-2" ? "Year 2" : "Year 1";
-  const termCount = classTests.filter((test) => test.term === term).length;
+  const [subjectId, setSubjectId] = useState("all");
+  const [subjects, setSubjects] = useState<ReferenceSubject[]>([]);
+  const [tests, setTests] = useState<TutorTest[]>([]);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [loadedKey, setLoadedKey] = useState("");
+  const [busyAction, setBusyAction] = useState<
+    "assign" | "duplicate" | "delete" | null
+  >(null);
+  const [refreshToken, setRefreshToken] = useState(0);
+  const requestKey = `${selectedClassId ?? "none"}:${term}:${subjectId}:${refreshToken}`;
 
   useEffect(() => {
-    if (previousClass.current === selectedClass) return;
-    previousClass.current = selectedClass;
-    setSelectedIds(new Set());
-    setSubject("all");
-  }, [selectedClass]);
+    let active = true;
+
+    referenceService
+      .listSubjects()
+      .then((results) => {
+        if (active) setSubjects(results);
+      })
+      .catch((error: unknown) => {
+        if (active) showError(getErrorMessage(error));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [showError]);
+
+  useEffect(() => {
+    if (!selectedClassId) return;
+
+    let active = true;
+    tutorTestsService
+      .listTests({
+        classId: selectedClassId,
+        term,
+        subjectId: subjectId === "all" ? undefined : subjectId,
+      })
+      .then((results) => {
+        if (!active) return;
+        setTests(results);
+        setLoadedKey(requestKey);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setTests([]);
+        setLoadedKey(requestKey);
+        showError(getErrorMessage(error));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [requestKey, selectedClassId, showError, subjectId, term]);
+
+  const loading =
+    classesLoading ||
+    (selectedClassId !== null && loadedKey !== requestKey);
+  const classTests = useMemo(
+    () => (loading ? [] : tests),
+    [loading, tests],
+  );
+  const termCount = classTests.length;
+  const selectedTests = classTests.filter((test) =>
+    selectedIds.has(test.id),
+  );
+  const selectedTest =
+    selectedTests.length === 1 ? selectedTests[0] : undefined;
+  const busy = busyAction !== null;
+
+  function reloadTests() {
+    setRefreshToken((current) => current + 1);
+  }
 
   function toggleTest(id: string) {
     setSelectedIds((current) => {
@@ -58,12 +106,12 @@ export function TutorTestsScreen({ tests }: TutorTestsScreenProps) {
 
   function toggleAllVisibleTests() {
     const allVisibleSelected =
-      visibleTests.length > 0 &&
-      visibleTests.every((test) => selectedIds.has(test.id));
+      classTests.length > 0 &&
+      classTests.every((test) => selectedIds.has(test.id));
 
     setSelectedIds((current) => {
       const next = new Set(current);
-      for (const test of visibleTests) {
+      for (const test of classTests) {
         if (allVisibleSelected) next.delete(test.id);
         else next.add(test.id);
       }
@@ -71,15 +119,84 @@ export function TutorTestsScreen({ tests }: TutorTestsScreenProps) {
     });
   }
 
-  function clearSelection() {
-    setSelectedIds(new Set());
+  function editSelectedTest() {
+    if (selectedTests.length === 0) return;
+    const [first, ...rest] = selectedTests;
+    if (!first) return;
+    const editHref = `/tutor/tests/${encodeURIComponent(first.id)}/edit`;
+    if (rest.length === 0) {
+      router.push(editHref);
+      return;
+    }
+    const ids = selectedTests.map((test) => test.id);
+    router.push(`${editHref}?ids=${encodeURIComponent(ids.join(","))}`);
   }
 
-  function editSelectedTest() {
-    if (selectedIds.size !== 1) return;
-    const [testId] = selectedIds;
-    if (testId) {
-      router.push(`/tutor/tests/${encodeURIComponent(testId)}/edit`);
+  async function duplicateSelectedTest() {
+    const target = selectedTests.length === 1 ? selectedTests[0] : undefined;
+    if (!target || busy) return;
+    setBusyAction("duplicate");
+    try {
+      const duplicate = await tutorTestsService.duplicateClassTest(target.id);
+      setSelectedIds(new Set([duplicate.id]));
+      reloadTests();
+      showSuccess(`"${target.name}" duplicated as a draft class test.`);
+    } catch (error) {
+      showError(getErrorMessage(error));
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function deleteSelectedTests() {
+    if (busy || selectedTests.length === 0) return;
+    const targets = selectedTests;
+    const count = targets.length;
+    const message =
+      count === 1
+        ? `Delete class test "${targets[0]?.name ?? ""}"? The Design question bank entry will not be affected.`
+        : `Delete ${count} class tests? Design question bank entries will not be affected.`;
+    if (!window.confirm(message)) return;
+    setBusyAction("delete");
+    try {
+      await Promise.all(
+        targets.map((target) => tutorTestsService.deleteClassTest(target.id)),
+      );
+      setSelectedIds(new Set());
+      reloadTests();
+      showSuccess(
+        count === 1
+          ? "Class test deleted."
+          : `${count} class tests deleted.`,
+      );
+    } catch (error) {
+      showError(getErrorMessage(error));
+      setSelectedIds(new Set());
+      reloadTests();
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function assignSelectedTest() {
+    if (
+      !selectedTest ||
+      (selectedTest.status !== "approved" && selectedTest.status !== "ongoing") ||
+      busy
+    ) {
+      return;
+    }
+    setBusyAction("assign");
+    try {
+      const updated = await tutorTestsService.assignTest(selectedTest.id);
+      setTests((current) =>
+        current.map((test) => (test.id === updated.id ? updated : test)),
+      );
+      showSuccess("Test assigned to its class.");
+    } catch (error) {
+      showError(getErrorMessage(error));
+    } finally {
+      setBusyAction(null);
     }
   }
 
@@ -91,26 +208,12 @@ export function TutorTestsScreen({ tests }: TutorTestsScreenProps) {
             Tests
           </h1>
           <p className="font-small text-small tabular-nums text-slate-600">
-            {className} Cohort • Term {term} • {termCount} Assessments
+            {selectedClassName} Class • Term {term} • {termCount} Assessments
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-sm">
           <div className="inline-flex h-9 items-center gap-xs rounded-md bg-surface pl-md pr-sm shadow-sm">
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4 shrink-0 text-slate-600"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M7.5 3.5v3M16.5 3.5v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.8"
-              />
-            </svg>
             <label className="sr-only" htmlFor="tutor-test-term">
               Filter by Term
             </label>
@@ -120,7 +223,7 @@ export function TutorTestsScreen({ tests }: TutorTestsScreenProps) {
               value={term}
               onChange={(event) => {
                 setTerm(Number(event.target.value));
-                clearSelection();
+                setSelectedIds(new Set());
               }}
               className="cursor-pointer border-0 bg-transparent p-0 pr-6 font-chip text-chip text-slate-900 focus:ring-0"
             >
@@ -137,35 +240,10 @@ export function TutorTestsScreen({ tests }: TutorTestsScreenProps) {
               aria-hidden="true"
               className="inline-flex h-full items-center gap-xs px-md font-chip text-chip text-slate-900"
             >
-              <svg
-                className="h-4 w-4 shrink-0 text-slate-600"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="M4 6h16M7 12h10M10 18h4"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="1.8"
-                />
-              </svg>
-              <span>
-                {subject === "all" ? "All Subjects" : subject}
-              </span>
-              <svg
-                className="h-4 w-4 shrink-0 text-slate-500"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="m7 10 5 5 5-5"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="1.8"
-                />
-              </svg>
+              {subjectId === "all"
+                ? "All Subjects"
+                : (subjects.find((subject) => subject.id === subjectId)
+                    ?.name ?? "All Subjects")}
             </span>
             <label className="sr-only" htmlFor="tutor-test-subject">
               Filter by subject
@@ -173,17 +251,17 @@ export function TutorTestsScreen({ tests }: TutorTestsScreenProps) {
             <select
               id="tutor-test-subject"
               aria-label="Filter by subject"
-              value={subject}
+              value={subjectId}
               onChange={(event) => {
-                setSubject(event.target.value);
-                clearSelection();
+                setSubjectId(event.target.value);
+                setSelectedIds(new Set());
               }}
               className="absolute inset-0 h-full w-full cursor-pointer opacity-0 focus-visible:outline-none"
             >
               <option value="all">All Subjects</option>
-              {subjectOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
+              {subjects.map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {subject.name}
                 </option>
               ))}
             </select>
@@ -192,12 +270,23 @@ export function TutorTestsScreen({ tests }: TutorTestsScreenProps) {
       </header>
 
       <TutorTestsTable
-        tests={visibleTests}
+        tests={classTests}
         selectedIds={selectedIds}
         onToggle={toggleTest}
         onToggleAll={toggleAllVisibleTests}
-        onClear={clearSelection}
+        onClear={() => setSelectedIds(new Set())}
         onEdit={editSelectedTest}
+        onDuplicate={() => void duplicateSelectedTest()}
+        onDelete={() => void deleteSelectedTests()}
+        onAssign={
+          selectedTest &&
+          (selectedTest.status === "approved" ||
+            selectedTest.status === "ongoing")
+            ? () => void assignSelectedTest()
+            : undefined
+        }
+        actionDisabled={busy}
+        loading={loading}
       />
     </div>
   );

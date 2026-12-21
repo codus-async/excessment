@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { LogoLoadingIndicator } from "@/components/logo-loading-indicator";
 import type { TutorTest } from "../_data";
 import { TableCheckbox } from "../../design/_components/table-checkbox";
 import { TestSelectionToolbar } from "../../design/_components/test-selection-toolbar";
@@ -11,27 +13,42 @@ type TutorTestsTableProps = {
   onToggleAll: () => void;
   onClear: () => void;
   onEdit: () => void;
+  onDuplicate?: () => void;
+  onDelete?: () => void;
+  onAssign?: () => void;
+  actionDisabled?: boolean;
+  loading?: boolean;
 };
 
-function getTestedClassName(test: TutorTest) {
-  if (test.tested === 0) return "bg-slate-canvas text-slate-600";
-  if (test.tested === test.totalStudents) {
-    return "bg-status-success-bg text-status-success";
-  }
-  return "bg-status-warning-bg text-status-warning";
+function getStatusLabel(status: TutorTest["status"]) {
+  return status === "pending_approval"
+    ? "Pending Approval"
+    : status.charAt(0).toUpperCase() + status.slice(1);
 }
 
 function getStatusClassName(status: TutorTest["status"]) {
   switch (status) {
-    case "Completed":
+    case "completed":
       return "bg-status-success-bg text-status-success";
-    case "Ongoing":
+    case "ongoing":
       return "bg-status-warning-bg text-status-warning";
-    case "Approved":
+    case "approved":
       return "bg-navy-tint text-academic-navy";
-    case "Pending Approval":
+    case "pending_approval":
       return "bg-slate-canvas text-slate-700";
+    default:
+      return "bg-slate-canvas text-slate-600";
   }
+}
+
+function formatTimeLimit(seconds: number) {
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
+  return remainder > 0 ? `${minutes}m ${remainder}s` : `${minutes} mins`;
+}
+
+function formatDate(value: string | null, emptyLabel: string) {
+  return value ? new Date(value).toLocaleString() : emptyLabel;
 }
 
 export function TutorTestsTable({
@@ -41,10 +58,15 @@ export function TutorTestsTable({
   onToggleAll,
   onClear,
   onEdit,
+  onDuplicate,
+  onDelete,
+  onAssign,
+  actionDisabled,
+  loading = false,
 }: TutorTestsTableProps) {
   const selectedTests = tests
     .filter((test) => selectedIds.has(test.id))
-    .map((test) => ({ label: test.id }));
+    .map((test) => ({ label: test.name }));
   const allSelected =
     tests.length > 0 && tests.every((test) => selectedIds.has(test.id));
   const someSelected = tests.some((test) => selectedIds.has(test.id));
@@ -58,6 +80,12 @@ export function TutorTestsTable({
         selectedTests={selectedTests}
         onClear={onClear}
         onEdit={onEdit}
+        onAssign={onAssign}
+        onDuplicate={onDuplicate}
+        onDelete={onDelete}
+        pendingActions={["print", "import"]}
+        allowBulkEdit
+        busy={Boolean(actionDisabled)}
       />
 
       <div className="w-full overflow-x-auto">
@@ -100,7 +128,16 @@ export function TutorTestsTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-border/60">
-            {tests.length > 0 ? (
+            {loading ? (
+              <tr>
+                <td colSpan={9}>
+                  <LogoLoadingIndicator
+                    label="Loading tests"
+                    className="min-h-[220px]"
+                  />
+                </td>
+              </tr>
+            ) : tests.length > 0 ? (
               tests.map((test) => {
                 const selected = selectedIds.has(test.id);
 
@@ -122,39 +159,46 @@ export function TutorTestsTable({
                   >
                     <td className="py-md pl-lg pr-xs">
                       <TableCheckbox
-                        label={`Select ${test.id}`}
+                        label={`Select ${test.name}`}
                         checked={selected}
                         shape="square"
                         onChange={() => onToggle(test.id)}
                       />
                     </td>
                     <td className="whitespace-nowrap px-md py-md font-mono text-small tabular-nums text-slate-900">
-                      {test.id}
+                      <Link
+                        href={`/tutor/tests/${encodeURIComponent(test.id)}/edit`}
+                        onClick={(event) => event.stopPropagation()}
+                        className="underline-offset-2 transition-colors hover:text-academic-navy hover:underline focus-visible:text-academic-navy focus-visible:underline"
+                      >
+                        {test.code}
+                      </Link>
                     </td>
                     <td className="whitespace-nowrap px-md py-md font-caption text-caption-strong text-slate-900">
-                      {test.subject}
+                      <Link
+                        href={`/tutor/tests/${encodeURIComponent(test.id)}/edit`}
+                        onClick={(event) => event.stopPropagation()}
+                        className="underline-offset-2 transition-colors hover:text-academic-navy hover:underline focus-visible:text-academic-navy focus-visible:underline"
+                      >
+                        {test.subjectName ?? "—"}
+                      </Link>
                     </td>
                     <td className="whitespace-nowrap px-md py-md font-small text-small tabular-nums text-slate-600">
-                      {test.length}
+                      {test.questionCount} Qs
                     </td>
                     <td className="whitespace-nowrap px-md py-md font-small text-small tabular-nums text-slate-600">
-                      {test.timeLimit}
+                      {formatTimeLimit(test.timeLimitSeconds)}
                     </td>
                     <td className="whitespace-nowrap px-md py-md">
-                      <span
-                        className={[
-                          "inline-flex items-center rounded-pill px-sm py-xxs font-micro text-micro tabular-nums",
-                          getTestedClassName(test),
-                        ].join(" ")}
-                      >
-                        {test.tested} / {test.totalStudents}
+                      <span className="inline-flex items-center rounded-pill bg-slate-canvas px-sm py-xxs font-micro text-micro tabular-nums text-slate-600">
+                        —
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-md py-md font-small text-small tabular-nums text-slate-600">
-                      {test.assignedAt}
+                      {formatDate(test.assignedAt, "Not assigned")}
                     </td>
                     <td className="whitespace-nowrap px-md py-md font-small text-small tabular-nums text-slate-600">
-                      {test.expiresAt}
+                      {formatDate(test.expiresAt, "No expiry")}
                     </td>
                     <td className="whitespace-nowrap py-md pl-md pr-lg">
                       <span
@@ -163,7 +207,7 @@ export function TutorTestsTable({
                           getStatusClassName(test.status),
                         ].join(" ")}
                       >
-                        {test.status}
+                        {getStatusLabel(test.status)}
                       </span>
                     </td>
                   </tr>

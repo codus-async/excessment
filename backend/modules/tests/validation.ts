@@ -472,8 +472,24 @@ export function parseCsvObjectiveRow(
   cells: string[],
   path: string,
 ): ObjectiveQuestionInput {
-  const [prompt = "", imageUrl = "", correct = "", option2 = "", option3 = "", option4 = ""] =
-    cells.map((cell) => cell.trim());
+  const trimmed = cells.map((cell) => cell.trim());
+  const looksLikeImageColumn =
+    trimmed.length > 5 &&
+    ((trimmed[5]?.length ?? 0) > 0 ||
+      trimmed[1] === "" ||
+      /^(https?:\/\/|\/|data:image\/)/i.test(trimmed[1] ?? "") ||
+      /\.(png|jpe?g|gif|webp)([?#].*)?$/i.test(trimmed[1] ?? ""));
+
+  const [
+    prompt = "",
+    imageUrl = "",
+    correct = "",
+    option2 = "",
+    option3 = "",
+    option4 = "",
+  ] = looksLikeImageColumn
+    ? trimmed
+    : [trimmed[0] ?? "", "", trimmed[1] ?? "", trimmed[2] ?? "", trimmed[3] ?? "", trimmed[4] ?? ""];
   const labels = [correct, option2, option3, option4].filter(
     (label) => label.length > 0,
   );

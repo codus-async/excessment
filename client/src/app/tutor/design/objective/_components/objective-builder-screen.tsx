@@ -1,24 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/components/toast";
+import { getErrorMessage } from "@/lib/api-client";
+import { LogoLoadingIndicator } from "@/components/logo-loading-indicator";
+import { SpinnerIcon } from "@/components/spinner-icon";
 import {
-  copyQuestions,
+  referenceService,
+  type ReferenceSubject,
+} from "@/lib/reference/reference-service";
+import { tutorTestsService } from "@/lib/tests/test-service";
+import type { TestBundleDto } from "@/lib/tests/test-types";
+import { useTutorWorkspace } from "../../../_components/tutor-workspace-context";
+import {
   createBlankQuestion,
-  ENGLISH_QUESTIONS,
-  PHYSICS_QUESTIONS,
+  imageNameFromUrl,
+  type ObjectiveQuestion,
   type ObjectiveQuestionField,
 } from "../_data";
 import { ObjectiveQuestionRow } from "./objective-question-row";
 import { PassageEditor } from "./passage-editor";
+import { parseObjectiveCsv } from "../_csv";
 
-const subjects = [
-  "English Language",
-  "Physics",
-  "Robotics",
-  "Mathematics",
-  "Chemistry",
-];
 const standardWeeks = [
   "Week 1",
   "Week 2",
@@ -30,35 +35,140 @@ const standardWeeks = [
 ];
 const englishWeeks = ["Week 1", "Week 2", "Week 3", "Week 4", "Term Exam"];
 
-function newBlankQuestions(count: number) {
+type Props = {
+  testId?: string;
+};
+
+function newBlankQuestions(
+  count: number,
+  mode: "standard" | "gap" | "rich" = "standard",
+) {
   return Array.from({ length: count }, (_, index) =>
-    createBlankQuestion(index + 1, "standard"),
+    createBlankQuestion(index + 1, mode),
   );
 }
 
-export function ObjectiveBuilderScreen() {
-  const [subject, setSubject] = useState("Physics");
+function isEnglishSubject(subjectName: string) {
+  return subjectName.toLowerCase().includes("english");
+}
+
+function toEditableQuestions(bundle: TestBundleDto): ObjectiveQuestion[] {
+  return bundle.objectiveQuestions.map((question) => {
+    const options = [...question.options].sort(
+      (left, right) => left.position - right.position,
+    );
+    const correct = options.find((option) => option.isCorrect)?.label ?? "";
+    const wrong = options
+      .filter((option) => !option.isCorrect)
+      .map((option) => option.label);
+
+    return {
+      id: question.id,
+      mode: question.mode,
+      text: question.prompt,
+      gapPrompt: question.gapPrompt,
+      underlineText: question.underlineText,
+      imageUrl: question.imageUrl,
+      imageName: imageNameFromUrl(question.imageUrl),
+      marks: question.marks,
+      correctAnswer: correct,
+      option2: wrong[0] ?? "",
+      option3: wrong[1] ?? "",
+      option4: wrong[2] ?? "",
+    };
+  });
+}
+
+export function ObjectiveBuilderScreen({ testId }: Props) {
+  const router = useRouter();
+  const {
+    selectedClassId,
+    selectedClassName,
+    isClassSelectionReady,
+  } = useTutorWorkspace();
+  const { success: showSuccess, error: showError } = useToast();
+  const [subjects, setSubjects] = useState<ReferenceSubject[]>([]);
+  const [subjectId, setSubjectId] = useState("");
   const [week, setWeek] = useState("Week 4");
-  const [questions, setQuestions] = useState(() =>
-    copyQuestions(PHYSICS_QUESTIONS),
+  const [questions, setQuestions] = useState<ObjectiveQuestion[]>(() =>
+    newBlankQuestions(8),
   );
   const [csvFileName, setCsvFileName] = useState("");
-  const isEnglish = subject === "English Language";
+  const [passageContent, setPassageContent] = useState("");
+  const [draftTestId, setDraftTestId] = useState<string | null>(testId ?? null);
+  const [loadedBundle, setLoadedBundle] = useState<TestBundleDto | null>(null);
+  const [initialMeta, setInitialMeta] = useState<{
+    subjectId: string;
+    week: string;
+  } | null>(null);
+  const [loading, setLoading] = useState(Boolean(testId));
+  const [isSaving, setIsSaving] = useState(false);
+  const subject =
+    subjects.find((item) => item.id === subjectId)?.name ?? "";
+  const isEnglish = isEnglishSubject(subject);
   const weekOptions = isEnglish ? englishWeeks : standardWeeks;
 
-  function handleSubjectChange(nextSubject: string) {
-    const nextIsEnglish = nextSubject === "English Language";
+  useEffect(() => {
+    let active = true;
 
-    setSubject(nextSubject);
-    setWeek(nextIsEnglish ? "Term Exam" : "Week 4");
+    async function load() {
+      try {
+        const [subjectList, bundle] = await Promise.all([
+          referenceService.listSubjects(),
+          testId ? tutorTestsService.getDesignTest(testId) : Promise.resolve(null),
+        ]);
+        if (!active) return;
+        setSubjects(subjectList);
 
-    if (nextIsEnglish) {
-      setQuestions(copyQuestions(ENGLISH_QUESTIONS));
-    } else if (nextSubject === "Physics") {
-      setQuestions(copyQuestions(PHYSICS_QUESTIONS));
-    } else {
-      setQuestions(newBlankQuestions(8));
+        if (bundle) {
+          if (bundle.type !== "objective") {
+            showError("This draft is not an objective test.");
+            router.replace("/tutor/design");
+            return;
+          }
+          setLoadedBundle(bundle);
+          setDraftTestId(bundle.id);
+          setSubjectId(bundle.subjectId);
+          setWeek(bundle.week);
+          setPassageContent(bundle.passages[0]?.content ?? "");
+          const mapped = toEditableQuestions(bundle);
+          setQuestions(mapped.length > 0 ? mapped : newBlankQuestions(8));
+          setInitialMeta({ subjectId: bundle.subjectId, week: bundle.week });
+        } else {
+          const defaultSubject =
+            subjectList.find(
+              (item) => item.name.toLowerCase() === "physics",
+            ) ?? subjectList[0];
+          const defaultIsEnglish = isEnglishSubject(defaultSubject?.name ?? "");
+          setSubjectId(defaultSubject?.id ?? "");
+          setWeek(defaultIsEnglish ? "Term Exam" : "Week 4");
+          if (defaultIsEnglish) {
+            setQuestions(newBlankQuestions(8, "gap"));
+          }
+        }
+      } catch (error) {
+        if (!active) return;
+        showError(getErrorMessage(error));
+        if (testId) router.replace("/tutor/design");
+      } finally {
+        if (active) setLoading(false);
+      }
     }
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [router, showError, testId]);
+
+  function handleSubjectChange(nextSubjectId: string) {
+    const nextSubject =
+      subjects.find((item) => item.id === nextSubjectId)?.name ?? "";
+    const nextIsEnglish = isEnglishSubject(nextSubject);
+
+    setSubjectId(nextSubjectId);
+    setWeek(nextIsEnglish ? "Term Exam" : "Week 4");
+    setQuestions(newBlankQuestions(8, nextIsEnglish ? "gap" : "standard"));
   }
 
   function updateQuestion(
@@ -76,12 +186,149 @@ export function ObjectiveBuilderScreen() {
   function addQuestion() {
     setQuestions((current) => [
       ...current,
-      createBlankQuestion(current.length + 1, isEnglish ? "rich" : "standard"),
+      createBlankQuestion(current.length + 1, isEnglish ? "gap" : "standard"),
     ]);
   }
 
-  function handleCsvImport(file: File | undefined) {
-    if (file) setCsvFileName(file.name);
+  async function handleCsvImport(file: File | undefined) {
+    if (!file) return;
+    try {
+      const result = parseObjectiveCsv(await file.text());
+      if (result.questions.length === 0) {
+        showError(result.errors[0] ?? "No valid questions found in CSV.");
+        return;
+      }
+
+      setQuestions(result.questions);
+      setCsvFileName(file.name);
+      if (result.errors.length > 0) {
+        showError(
+          `${result.questions.length} questions imported. ${result.errors.join(" ")}`,
+        );
+      } else {
+        showSuccess(
+          `${result.questions.length} questions imported from CSV.`,
+        );
+      }
+    } catch (error) {
+      showError(getErrorMessage(error));
+    }
+  }
+
+  async function saveTest() {
+    if (isSaving) return;
+    if (!draftTestId && !isClassSelectionReady) return;
+    setIsSaving(true);
+    try {
+      const subjectRow = subjects.find((item) => item.id === subjectId);
+      if (!subjectRow) {
+        throw new Error("Choose a subject before saving.");
+      }
+
+      let testIdToSave = draftTestId;
+      if (!testIdToSave) {
+        if (!selectedClassId) {
+          throw new Error("Select a class before saving.");
+        }
+        const test = await tutorTestsService.createTest({
+          name: `${week} — ${subjectRow.name}`,
+          subjectId: subjectRow.id,
+          classId: selectedClassId,
+          term: 1,
+          week,
+          type: "objective",
+          timeLimitSeconds: 45 * 60,
+          instructions: "",
+        });
+        testIdToSave = test.id;
+        setDraftTestId(testIdToSave);
+      } else if (
+        loadedBundle &&
+        (!initialMeta ||
+          initialMeta.subjectId !== subjectId ||
+          initialMeta.week !== week)
+      ) {
+        await tutorTestsService.updateDesignTest(testIdToSave, {
+          name: `${week} — ${subjectRow.name}`,
+          subjectId: subjectRow.id,
+          week,
+        });
+        setInitialMeta({ subjectId, week });
+      }
+
+      const objectiveQuestions = questions
+        .filter((question) =>
+          [
+            question.text,
+            question.gapPrompt,
+            question.correctAnswer,
+            question.option2,
+            question.option3,
+            question.option4,
+          ].some((value) => value.trim().length > 0),
+        )
+        .map((question) => ({
+          mode: question.mode,
+          prompt: question.text.trim(),
+          gapPrompt: question.gapPrompt.trim(),
+          underlineText: question.underlineText.trim(),
+          imageUrl: question.imageUrl.trim(),
+          marks: question.marks,
+          options: [
+            question.correctAnswer,
+            question.option2,
+            question.option3,
+            question.option4,
+          ]
+            .map((label, index) => ({
+              label: label.trim(),
+              isCorrect: index === 0,
+            }))
+            .filter((option) => option.label.length > 0),
+        }));
+
+      if (objectiveQuestions.length === 0) {
+        throw new Error("Add at least one question before saving.");
+      }
+
+      const passages = isEnglish
+        ? passageContent.trim()
+          ? [
+              {
+                title: loadedBundle?.passages[0]?.title || "Passage",
+                content: passageContent.trim(),
+              },
+            ]
+          : []
+        : (loadedBundle?.passages.map((passage) => ({
+            title: passage.title,
+            content: passage.content,
+          })) ?? []);
+
+      await tutorTestsService.replaceQuestions(testIdToSave, {
+        passages,
+        objectiveQuestions,
+        theoryQuestions: loadedBundle?.theoryQuestions ?? [],
+      });
+
+      showSuccess("Objective test draft saved.");
+      router.push("/tutor/design");
+    } catch (error) {
+      showError(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="overflow-hidden rounded-md bg-surface shadow-sm">
+        <LogoLoadingIndicator
+          label="Loading draft test"
+          className="min-h-[320px]"
+        />
+      </div>
+    );
   }
 
   return (
@@ -94,7 +341,10 @@ export function ObjectiveBuilderScreen() {
           <p className="font-small text-small text-slate-600">
             {isEnglish
               ? "Enter objective questions in batches, with optional passage gaps and underlined words."
-              : "Enter objective questions in batches of 8 or upload a CSV file instead."}
+              : "Enter objective questions in batches of 8 or upload a CSV file instead."}{" "}
+            {loadedBundle
+              ? `Editing a draft for ${loadedBundle.className ?? selectedClassName}.`
+              : `This test will be created for ${selectedClassName}.`}
           </p>
         </div>
 
@@ -108,13 +358,17 @@ export function ObjectiveBuilderScreen() {
             </label>
             <select
               id="objective-subject"
-              value={subject}
+              value={subjectId}
               onChange={(event) => handleSubjectChange(event.target.value)}
-              className="h-9 rounded-md border border-slate-border bg-surface px-sm font-caption text-caption-strong text-slate-900 shadow-sm focus:border-academic-navy focus:ring-academic-navy"
+              disabled={subjects.length === 0}
+              className="h-9 rounded-md border border-slate-border bg-surface px-sm font-caption text-caption-strong text-slate-900 shadow-sm focus:border-academic-navy focus:ring-academic-navy disabled:cursor-not-allowed"
             >
+              {subjects.length === 0 ? (
+                <option value="">Loading subjects…</option>
+              ) : null}
               {subjects.map((option) => (
-                <option key={option} value={option}>
-                  {option}
+                <option key={option.id} value={option.id}>
+                  {option.name}
                 </option>
               ))}
             </select>
@@ -168,7 +422,12 @@ export function ObjectiveBuilderScreen() {
         aria-label="Objective Questions Batch Editor"
         className="flex flex-col overflow-hidden rounded-md border border-slate-border/60 bg-surface shadow-sm"
       >
-        {isEnglish ? <PassageEditor /> : null}
+        {isEnglish ? (
+          <PassageEditor
+            content={passageContent}
+            onChange={setPassageContent}
+          />
+        ) : null}
 
         <div className="w-full overflow-x-auto">
           <div
@@ -229,7 +488,11 @@ export function ObjectiveBuilderScreen() {
               type="file"
               accept=".csv"
               aria-label="Import questions CSV"
-              onChange={(event) => handleCsvImport(event.target.files?.[0])}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                void handleCsvImport(file);
+              }}
               className="sr-only"
             />
             <svg
@@ -279,23 +542,35 @@ export function ObjectiveBuilderScreen() {
           </Link>
           <button
             type="button"
-            className="inline-flex h-9 items-center gap-xs rounded-md bg-academic-navy px-md font-chip text-chip text-on-academic-navy shadow-sm transition-colors duration-state-change ease-state-change hover:bg-academic-navy/90"
+            onClick={() => void saveTest()}
+            disabled={
+              isSaving || (!draftTestId && !isClassSelectionReady)
+            }
+            className="inline-flex h-9 items-center gap-xs rounded-md bg-academic-navy px-md font-chip text-chip text-on-academic-navy shadow-sm transition-colors duration-state-change ease-state-change hover:bg-academic-navy/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M5 4h12l3 3v13H4V4h1Zm3 0v6h8V4M8 20v-7h8v7"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.8"
-              />
-            </svg>
-            Save
+            {isSaving || (!draftTestId && !isClassSelectionReady) ? (
+              <SpinnerIcon />
+            ) : (
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M5 4h12l3 3v13H4V4h1Zm3 0v6h8V4M8 20v-7h8v7"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                />
+              </svg>
+            )}
+            {isSaving
+              ? "Saving…"
+              : !draftTestId && !isClassSelectionReady
+                ? "Loading class…"
+                : "Save"}
           </button>
         </div>
       </footer>

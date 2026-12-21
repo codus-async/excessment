@@ -37,7 +37,7 @@ export function TutorWorkspaceShell({
 }: {
   children: ReactNode;
 }) {
-  const { selectedClass } = useTutorWorkspace();
+  const { selectedClassName } = useTutorWorkspace();
   const pathname = usePathname();
   const isQuestionBuilder =
     pathname === "/tutor/design/objective" ||
@@ -85,7 +85,7 @@ export function TutorWorkspaceShell({
         details: [
           {
             label: "Class",
-            value: selectedClass === "year-2" ? "Year 2" : "Year 1",
+            value: selectedClassName,
           },
           { label: "Session", value: "2026/2027" },
           { label: "Subjects", value: "4 Assigned" },

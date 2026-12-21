@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { LogoLoadingIndicator } from "@/components/logo-loading-indicator";
 import type { DesignTest } from "../_data";
 import { TableCheckbox } from "./table-checkbox";
 import { TestSelectionToolbar } from "./test-selection-toolbar";
@@ -11,6 +12,13 @@ type Props = {
   onToggle: (id: string) => void;
   onToggleAll: () => void;
   onClear: () => void;
+  onEdit?: () => void;
+  onDuplicate?: () => void;
+  onSubmit?: () => void;
+  onDelete?: () => void;
+  actionDisabled?: boolean;
+  loading?: boolean;
+  loadError?: string;
 };
 
 export function TestsTable({
@@ -19,6 +27,13 @@ export function TestsTable({
   onToggle,
   onToggleAll,
   onClear,
+  onEdit,
+  onDuplicate,
+  onSubmit,
+  onDelete,
+  actionDisabled: busy,
+  loading = false,
+  loadError = "",
 }: Props) {
   const selectAllRef = useRef<HTMLInputElement>(null);
   const selectedTests = tests.filter((test) => selectedIds.has(test.id));
@@ -36,7 +51,15 @@ export function TestsTable({
       aria-label="Tests Data Table"
       className="flex flex-col overflow-hidden rounded-md bg-surface shadow-sm"
     >
-      <TestSelectionToolbar selectedTests={selectedTests} onClear={onClear} />
+      <TestSelectionToolbar
+        selectedTests={selectedTests}
+        onClear={onClear}
+        onEdit={onEdit}
+        onDuplicate={onDuplicate}
+        onSubmit={onSubmit}
+        onDelete={onDelete}
+        busy={Boolean(busy)}
+      />
 
       <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse text-left">
@@ -90,7 +113,27 @@ export function TestsTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-border/60">
-            {tests.map((test) => {
+            {loading ? (
+              <tr>
+                <td colSpan={7}>
+                  <LogoLoadingIndicator
+                    label="Loading tests"
+                    className="min-h-[220px]"
+                  />
+                </td>
+              </tr>
+            ) : loadError ? (
+              <tr>
+                <td colSpan={7}>
+                  <p
+                    role="alert"
+                    className="px-lg py-xl text-center font-caption text-caption text-status-error"
+                  >
+                    {loadError}
+                  </p>
+                </td>
+              </tr>
+            ) : tests.length > 0 ? tests.map((test) => {
               const selected = selectedIds.has(test.id);
 
               return (
@@ -141,13 +184,22 @@ export function TestsTable({
                     {test.editedAt}
                   </td>
                   <td className="whitespace-nowrap py-md pl-md pr-lg">
-                    <span className="inline-flex items-center rounded-pill bg-slate-canvas px-sm py-xxs font-micro text-micro text-slate-600">
-                      {test.status}
+                    <span className="inline-flex items-center rounded-pill bg-slate-canvas px-sm py-xxs font-micro text-micro text-slate-700">
+                      Question Bank
                     </span>
                   </td>
                 </tr>
               );
-            })}
+            }) : (
+              <tr>
+                <td
+                  colSpan={7}
+                  className="px-lg py-xl text-center font-caption text-caption text-slate-600"
+                >
+                  No tests found.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

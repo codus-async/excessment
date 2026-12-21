@@ -10,6 +10,7 @@ import { apiRateLimiter } from "./middleware/rate-limit";
 import { authRouter } from "./modules/auth";
 import { referenceRouter } from "./modules/reference";
 import { adminTestsRouter, tutorTestsRouter } from "./modules/tests";
+import { uploadsDirectory, uploadsRouter } from "./modules/uploads";
 
 export function createApp() {
   const app = express();
@@ -66,8 +67,19 @@ export function createApp() {
     }
   });
 
+  app.use(
+    "/uploads",
+    express.static(uploadsDirectory, {
+      maxAge: "7d",
+      setHeaders(res) {
+        res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+      },
+    }),
+  );
+
   app.use("/api/auth", authRouter);
   app.use("/api", referenceRouter);
+  app.use("/api/uploads", uploadsRouter);
   app.use("/api/tutor", tutorTestsRouter);
   app.use("/api/admin", adminTestsRouter);
 

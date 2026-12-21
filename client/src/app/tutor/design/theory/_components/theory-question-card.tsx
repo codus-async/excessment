@@ -143,14 +143,20 @@ export function TheoryQuestionCard({
             <div className="flex shrink-0 items-center gap-xxs">
               <TheoryImagePicker
                 ariaLabel={`Attach image to Question ${questionNumber}`}
-                fileName={question.imageName}
-                onFileNameChange={(fileName) =>
+                imageUrl={question.imageUrl}
+                imageName={question.imageName}
+                onImageChange={(imageUrl, imageName) => {
+                  onChangeNode(
+                    { rootId: question.id },
+                    "imageUrl",
+                    imageUrl,
+                  );
                   onChangeNode(
                     { rootId: question.id },
                     "imageName",
-                    fileName,
-                  )
-                }
+                    imageName,
+                  );
+                }}
               />
               <SubButton
                 label="Sub"
@@ -216,10 +222,12 @@ export function TheoryQuestionCard({
                   <div className="flex shrink-0 flex-wrap items-center gap-xxs">
                     <TheoryImagePicker
                       ariaLabel={`Attach image to Question ${questionNumber}${letter}`}
-                      fileName={subQuestion.imageName}
-                      onFileNameChange={(fileName) =>
-                        onChangeNode(subPath, "imageName", fileName)
-                      }
+                      imageUrl={subQuestion.imageUrl}
+                      imageName={subQuestion.imageName}
+                      onImageChange={(imageUrl, imageName) => {
+                        onChangeNode(subPath, "imageUrl", imageUrl);
+                        onChangeNode(subPath, "imageName", imageName);
+                      }}
                     />
                     <SubButton
                       label="Sub"
@@ -269,14 +277,20 @@ export function TheoryQuestionCard({
                             />
                             <TheoryImagePicker
                               ariaLabel={`Attach image to Question ${questionNumber}${letter}(${roman})`}
-                              fileName={nestedQuestion.imageName}
-                              onFileNameChange={(fileName) =>
+                              imageUrl={nestedQuestion.imageUrl}
+                              imageName={nestedQuestion.imageName}
+                              onImageChange={(imageUrl, imageName) => {
+                                onChangeNode(
+                                  nestedPath,
+                                  "imageUrl",
+                                  imageUrl,
+                                );
                                 onChangeNode(
                                   nestedPath,
                                   "imageName",
-                                  fileName,
-                                )
-                              }
+                                  imageName,
+                                );
+                              }}
                             />
                             <RemoveButton
                               label={`Remove sub-question ${roman}`}

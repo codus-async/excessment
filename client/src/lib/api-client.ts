@@ -15,7 +15,7 @@ export class ApiError extends Error {
 type ApiRequestOptions = {
   method?: string;
   body?: unknown;
-  rawBody?: string;
+  rawBody?: BodyInit;
   contentType?: string;
   token?: string;
 };
@@ -54,10 +54,10 @@ export async function apiRequest<T>(
   const token = options.token ?? getStoredAccessToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  let body: string | undefined;
+  let body: BodyInit | undefined;
   if (options.rawBody !== undefined) {
     body = options.rawBody;
-    headers.set("Content-Type", options.contentType ?? "text/plain");
+    headers.set("Content-Type", options.contentType ?? "application/octet-stream");
   } else if (options.body !== undefined) {
     body = JSON.stringify(options.body);
     headers.set("Content-Type", "application/json");

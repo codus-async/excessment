@@ -12,8 +12,17 @@ export const notFoundHandler: RequestHandler = (req, res) => {
 
 export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
   const isHttpError = error instanceof HttpError;
-  const status = isHttpError ? error.status : 500;
-  const message = isHttpError ? error.message : "Internal server error";
+  const isPayloadTooLarge =
+    typeof error === "object" &&
+    error !== null &&
+    "type" in error &&
+    (error as { type?: unknown }).type === "entity.too.large";
+  const status = isHttpError ? error.status : isPayloadTooLarge ? 413 : 500;
+  const message = isHttpError
+    ? error.message
+    : isPayloadTooLarge
+      ? "Uploaded file is too large"
+      : "Internal server error";
 
   req.log.error({ err: error }, "request failed");
 

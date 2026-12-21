@@ -7,13 +7,17 @@ export const tutorTestsRouter = Router();
 
 tutorTestsRouter.use(requireAuth, requireRole("tutor", "admin"));
 
-// Design / authoring
+// Design / authoring question bank
 tutorTestsRouter.get("/design/tests", controller.listDesignTests);
 tutorTestsRouter.post("/design/tests", controller.createTest);
-tutorTestsRouter.get("/design/tests/:testId", controller.getTest);
+tutorTestsRouter.get("/design/tests/:testId", controller.getDesignTest);
 tutorTestsRouter.patch("/design/tests/:testId", controller.updateTest);
 tutorTestsRouter.delete("/design/tests/:testId", controller.deleteTest);
 tutorTestsRouter.post("/design/tests/:testId/submit", controller.submitTest);
+tutorTestsRouter.post(
+  "/design/tests/:testId/duplicate",
+  controller.duplicateDesignTest,
+);
 tutorTestsRouter.put(
   "/design/tests/:testId/questions",
   controller.replaceQuestions,
@@ -28,8 +32,20 @@ tutorTestsRouter.post(
   controller.importQuestions,
 );
 
-// Test management
+// Class test management
 tutorTestsRouter.get("/tests", controller.listTests);
-tutorTestsRouter.get("/tests/:testId", controller.getTest);
+tutorTestsRouter.get("/tests/:testId", controller.getClassTest);
+tutorTestsRouter.patch("/tests/:testId", controller.updateClassTest);
+tutorTestsRouter.delete("/tests/:testId", controller.deleteClassTest);
+tutorTestsRouter.post("/tests/:testId/submit", controller.submitClassTest);
+tutorTestsRouter.post("/tests/:testId/duplicate", controller.duplicateClassTest);
+tutorTestsRouter.put(
+  "/tests/:testId/questions",
+  controller.replaceClassQuestions,
+);
+tutorTestsRouter.put(
+  "/tests/:testId/passages",
+  controller.replaceClassPassages,
+);
 tutorTestsRouter.patch("/tests/:testId/settings", controller.updateTestSettings);
 tutorTestsRouter.post("/tests/:testId/assign", controller.assignTest);

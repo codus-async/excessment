@@ -1,5 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import { useToast } from "@/components/toast";
+import { getErrorMessage } from "@/lib/api-client";
+import { SpinnerIcon } from "@/components/spinner-icon";
+import { uploadService } from "@/lib/uploads/upload-service";
 import type {
   ObjectiveQuestion,
   ObjectiveQuestionField,
@@ -32,16 +37,32 @@ function renderRichQuestion(question: ObjectiveQuestion) {
 }
 
 export function ObjectiveQuestionRow({ question, index, onChange }: Props) {
+  const { error: showError } = useToast();
+  const [isUploading, setIsUploading] = useState(false);
   const number = index + 1;
   const filled = [
     question.text,
     question.gapPrompt,
+    question.imageUrl,
     question.imageName,
     question.correctAnswer,
     question.option2,
     question.option3,
     question.option4,
   ].some(Boolean);
+
+  async function uploadFile(file: File) {
+    setIsUploading(true);
+    try {
+      const uploaded = await uploadService.uploadImage(file);
+      onChange("imageUrl", uploaded.url);
+      onChange("imageName", file.name);
+    } catch (error) {
+      showError(getErrorMessage(error));
+    } finally {
+      setIsUploading(false);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-xs px-md py-sm transition-colors duration-state-change ease-state-change hover:bg-slate-canvas/40 lg:flex-row lg:items-center">
@@ -77,6 +98,9 @@ export function ObjectiveQuestionRow({ question, index, onChange }: Props) {
             suppressContentEditableWarning
             role="textbox"
             aria-label={`Question ${number}`}
+            onInput={(event) =>
+              onChange("text", event.currentTarget.innerText)
+            }
             className="flex-1 overflow-x-auto whitespace-nowrap px-sm font-small text-small text-slate-900 focus:outline-none"
           >
             {renderRichQuestion(question)}
@@ -120,52 +144,62 @@ export function ObjectiveQuestionRow({ question, index, onChange }: Props) {
 
       {question.mode === "standard" ? (
         <label
+          aria-busy={isUploading}
           className={[
             "flex h-9 w-[96px] shrink-0 cursor-pointer items-center justify-center gap-xxs rounded-md border px-xs text-slate-700 transition-colors duration-state-change ease-state-change",
-            question.imageName
+            question.imageUrl || question.imageName
               ? "border-academic-navy/50 bg-navy-tint text-academic-navy"
               : "border-slate-border bg-slate-canvas/60 hover:border-academic-navy hover:bg-academic-navy/[0.04]",
+            isUploading ? "pointer-events-none opacity-70" : "",
           ].join(" ")}
         >
           <input
             type="file"
             accept="image/*"
             aria-label={`Upload image for Question ${number}`}
+            disabled={isUploading}
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) onChange("imageName", file.name);
+              if (file) void uploadFile(file);
+              event.target.value = "";
             }}
             className="sr-only"
           />
-          <svg
-            aria-hidden="true"
-            className={[
-              "h-4 w-4 shrink-0",
-              question.imageName ? "" : "text-slate-500",
-            ].join(" ")}
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <rect
-              x="3"
-              y="3"
-              width="18"
-              height="18"
-              rx="2"
-              stroke="currentColor"
-              strokeWidth="1.8"
-            />
-            <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" />
-            <path
-              d="m21 15-5-5L5 21"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.8"
-            />
-          </svg>
+          {isUploading ? (
+            <SpinnerIcon />
+          ) : (
+            <svg
+              aria-hidden="true"
+              className={[
+                "h-4 w-4 shrink-0",
+                question.imageUrl || question.imageName ? "" : "text-slate-500",
+              ].join(" ")}
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <rect
+                x="3"
+                y="3"
+                width="18"
+                height="18"
+                rx="2"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+              <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" />
+              <path
+                d="m21 15-5-5L5 21"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.8"
+              />
+            </svg>
+          )}
           <span className="truncate font-small text-small">
-            {question.imageName || "Image"}
+            {isUploading
+              ? "Uploading…"
+              : question.imageName || (question.imageUrl ? "Image" : "Image")}
           </span>
         </label>
       ) : null}

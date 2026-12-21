@@ -80,6 +80,14 @@ export const tutorTestsService = {
     return payload.test;
   },
 
+  async duplicateDesignTest(testId: string) {
+    const payload = await apiRequest<{ test: TestDto }>(
+      `/tutor/design/tests/${encodeURIComponent(testId)}/duplicate`,
+      { method: "POST" },
+    );
+    return payload.test;
+  },
+
   async replaceQuestions(testId: string, input: QuestionsBundleInput) {
     const payload = await apiRequest<{ test: TestBundleDto }>(
       `/tutor/design/tests/${encodeURIComponent(testId)}/questions`,
@@ -117,6 +125,45 @@ export const tutorTestsService = {
   async getTest(testId: string) {
     const payload = await apiRequest<{ test: TestBundleDto }>(
       `/tutor/tests/${encodeURIComponent(testId)}`,
+    );
+    return payload.test;
+  },
+
+  async updateClassTest(testId: string, input: UpdateTestInput) {
+    const payload = await apiRequest<{ test: TestDto }>(
+      `/tutor/tests/${encodeURIComponent(testId)}`,
+      { method: "PATCH", body: input },
+    );
+    return payload.test;
+  },
+
+  async deleteClassTest(testId: string) {
+    await apiRequest<void>(
+      `/tutor/tests/${encodeURIComponent(testId)}`,
+      { method: "DELETE" },
+    );
+  },
+
+  async submitClassTest(testId: string) {
+    const payload = await apiRequest<{ test: TestDto }>(
+      `/tutor/tests/${encodeURIComponent(testId)}/submit`,
+      { method: "POST" },
+    );
+    return payload.test;
+  },
+
+  async duplicateClassTest(testId: string) {
+    const payload = await apiRequest<{ test: TestDto }>(
+      `/tutor/tests/${encodeURIComponent(testId)}/duplicate`,
+      { method: "POST" },
+    );
+    return payload.test;
+  },
+
+  async replaceClassQuestions(testId: string, input: QuestionsBundleInput) {
+    const payload = await apiRequest<{ test: TestBundleDto }>(
+      `/tutor/tests/${encodeURIComponent(testId)}/questions`,
+      { method: "PUT", body: input },
     );
     return payload.test;
   },

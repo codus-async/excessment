@@ -14,6 +14,45 @@ import { authRepository } from "./repository";
 const PASSWORD_RESET_TTL_MINUTES = 30;
 const PASSWORD_RESET_TTL_MS = PASSWORD_RESET_TTL_MINUTES * 60 * 1000;
 const PASSWORD_MAX_LENGTH = 1024;
+const AUTH_USER_CACHE_TTL_MS = 30_000;
+const AUTH_USER_CACHE_MAX_ENTRIES = 1_000;
+
+interface CachedAuthUser {
+  user: User | null;
+  expiresAt: number;
+}
+
+// Short-lived cache so authenticated requests do not pay a database round trip
+// just to resolve the user. Invalidated immediately on password changes.
+const authUserCache = new Map<string, CachedAuthUser>();
+
+export async function getAuthUserById(id: string): Promise<User | null> {
+  const now = Date.now();
+  const cached = authUserCache.get(id);
+
+  if (cached && cached.expiresAt > now) {
+    return cached.user;
+  }
+
+  const user = (await authRepository.findById(id)) ?? null;
+
+  if (authUserCache.size >= AUTH_USER_CACHE_MAX_ENTRIES) {
+    for (const [key, entry] of authUserCache) {
+      if (entry.expiresAt <= now) authUserCache.delete(key);
+    }
+    if (authUserCache.size >= AUTH_USER_CACHE_MAX_ENTRIES) {
+      const oldestKey = authUserCache.keys().next().value;
+      if (oldestKey !== undefined) authUserCache.delete(oldestKey);
+    }
+  }
+
+  authUserCache.set(id, { user, expiresAt: now + AUTH_USER_CACHE_TTL_MS });
+  return user;
+}
+
+export function invalidateAuthUserCache(id: string): void {
+  authUserCache.delete(id);
+}
 
 interface RegisterInput {
   fullName?: unknown;
@@ -313,10 +352,12 @@ export async function resetPassword(input: ResetPasswordInput): Promise<void> {
   if (!updated) {
     throw invalidResetTokenError();
   }
+
+  invalidateAuthUserCache(record.userId);
 }
 
 export async function getCurrentUser(id: string): Promise<PublicUser> {
-  const user = await authRepository.findById(id);
+  const user = await getAuthUserById(id);
 
   if (!user) {
     throw HttpError.unauthorized("Account no longer exists");
